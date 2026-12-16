@@ -73,6 +73,7 @@ button{font:inherit;color:inherit}
 .me{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;margin-top:14px}
 .me b{font-size:15px;font-weight:700}
 .linkbtn{border:1.5px solid var(--blue);background:transparent;color:var(--blue);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.meload{color:var(--muted);font-size:12px}
 #meText{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mebtns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}
 .mebtns .linkbtn{text-align:center}
@@ -800,6 +801,7 @@ function loadMe(){
   return (ID_TOKEN ? API.post({action:"me",...who()}) : API.get({action:"me",...who()})).then(m=>{
     if(!m || !m.ok) return;
     ME=m; ME_READY=true;
+    try{ localStorage.setItem("ca.visit.reg", ME.registered?"1":"0"); }catch(e){}
     renderMe(); renderRefAsk(); setTestbar();
     // 相談の回数に上限があり、すでに相談の予約がある人だけ、押せる枠が変わるので出し直す
     if(DATA && DATA.consultLimit && (ME.reservations||[]).some(r=>r.kind==="相談")){ renderDays(); reveal(); }
@@ -1014,14 +1016,17 @@ function renderHistory(){
       ]);
     }));
 }
-$("#toMine").onclick=()=>{ renderMine(); renderHistory(); show("mine"); };
+// 本人の情報が届く前に押されたら、届くのを待ってから開く
+$("#toMine").onclick=async()=>{ if(!ME_READY){ $("#toMine").disabled=true; await ME_FIRST; $("#toMine").disabled=false; } renderMine(); renderHistory(); show("mine"); };
+// 前に登録が確かめられたスマホなら、帯（選考攻略ノート・予約の記録のボタン）をすぐ出す。名前と件数は届いてから入れる
+try{ if(localStorage.getItem("ca.visit.reg")==="1"){ $("#me").hidden=false; $("#meText").replaceChildren(el("small",{className:"meload",textContent:"読み込み中…"})); } }catch(e){}
 $("#mBack").onclick=()=>show("home");
 $("#cBack").onclick=()=>show("home");
 $("#dHome").onclick=()=>show("home");
 
 const FIRST_SLOTS = API.get(WALKIN?{action:"slots",walkin:"1"}:{action:"slots"}).then(showSlots).catch(slotsFail);
 startLine().then(go=>{ if(go) loadMe(); }).catch(()=>{
-  LINE_NG=true;
+  LINE_NG=true; meDone();
   const n=$("#notice"); n.textContent="LINEでの確認ができませんでした。LINEのトーク画面のメニューから、もう一度開いてください。"; n.hidden=false;
 });
 </script>
