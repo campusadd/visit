@@ -198,7 +198,7 @@ const isIV = k => ["個人面接","集団面接","録画面接"].includes(k);
 const PRIVACY = "株式会社エス・イー・ジャパン【Campus Add】（以下、当社）は、ご入力いただいた個人情報を次の目的で利用します。\n1. 来館予約・イベントの申込・選考攻略ノートの受付と、それに関するご連絡\n2. 相談内容・参加の記録と、スタッフ間での引き継ぎ（より良いサポートのため）\n3. 当社（Campus Add）からの、就職活動に関する講座・イベント・個別相談のご案内\n\nなお、このページではLINEログインを利用し、LINEのユーザー識別子を入力内容とひもづけて管理します。\n\n法令に基づく場合を除き、ご本人の同意なく第三者へ提供することはありません。協賛企業などへ情報を提供する場合は、その都度、提供する内容と提供先をお知らせし、ご本人の同意をいただいたうえで行います。\n\n【お問い合わせ窓口】株式会社エス・イー・ジャパン\nTEL：011-577-1396　MAIL：info@sejapan.jp\nプライバシーポリシー：https://www.campus-add.com/privacy-policy";
 
 /* ===== メモの形 ===== */
-const E0 = () => ({ place:"", es:{qs:[]}, test:{type:"",how:"",memo:""}, iv:{fmt:"",minutes:"",examiners:"",students:"",qs:[],rev:"",mood:""}, gd:{theme:"",people:"",minutes:"",role:"",memo:""}, intern:{days:"",content:"",link:""}, memo:"", good:"", bad:"", next:"", adv:"", advBy:"" });
+const E0 = () => ({ place:"", es:{qs:[]}, test:{type:"",how:"",memo:""}, iv:{fmt:"",minutes:"",examiners:"",students:"",qs:[],rev:"",mood:""}, gd:{theme:"",people:"",minutes:"",role:"",memo:""}, intern:{days:"",content:"",link:""}, memo:"", good:"", bad:"", next:"", adv:"" });
 const ent = o => Object.assign(E0(), o);
 
 /* ===== 利用者の見分け方（来館予約・イベントと同じ。LINEのIDトークンを管理表のプログラムに渡して確かめる） ===== */
@@ -260,7 +260,7 @@ function demoApi(){
         ent({ id:"e2", phase:"選考間面談", kinds:[], date:"2026-11-28", result:"合否なし", memo:"人事と1対1で30分。次の面接の流れと、聞きたいことを聞いてくれた" }),
         ent({ id:"e3", phase:"二次選考", kinds:["個人面接"], date:"2026-12-08", result:"結果待ち", place:"札幌支店",
           iv:{fmt:"対面",minutes:"30分くらい",examiners:"2",students:"",qs:[{q:"自己PR",d:"「なぜそう思うのか」を2回深掘り"},{q:"ガクチカ",d:"チームで意見が割れたときどうしたか"},{q:"志望動機",d:"他の商社ではだめな理由"}],rev:"入社1年目の仕事の流れを聞いた",mood:"穏やか"},
-          good:"最初の1分で結論から話せた", bad:"他社との違いを聞かれて詰まった", next:"最終までに支店の取引先を調べる", advBy:"Campus Add", adv:"「他社との違い」は、地域での立ち位置 → この銀行の強み → 自分がやりたいこと、の順で話す。最終の前に、支店の取引先を3つ調べて話せるようにする" })
+          good:"最初の1分で結論から話せた", bad:"他社との違いを聞かれて詰まった", next:"最終までに支店の取引先を調べる", adv:"「他社との違い」は、地域での立ち位置 → この銀行の強み → 自分がやりたいこと、の順で話す。最終の前に、支店の取引先を3つ調べて話せるようにする" })
       ]},
       { id:"c2", name:"道央システム（見本）", job:"SE職", route:"インターン経由", industry:"ソフトウェア・通信", status:"open", entries:[
         ent({ id:"e4", phase:"インターン選考", kinds:["ES"], date:"2026-08-01", result:"通過", es:{qs:[{q:"インターンに参加して学びたいこと",len:"200",ans:""}]} }),
@@ -453,7 +453,7 @@ function entView(e, editable, mine=true){
     ${e.result && e.result!=="合否なし" ? `<div class="flow"><span class="${resCls(e.result)}">${esc(e.result)}</span></div>` : ""}
     ${parts.join("")}
     ${(e.good||e.bad||e.next) ? `<div class="refl"><b>自分の振り返り</b>${[e.good&&"◎ "+e.good, e.bad&&"△ "+e.bad, e.next&&"→ "+e.next].filter(Boolean).map(esc).join("\n")}</div>` : ""}
-    ${mine && e.adv ? `<div class="adv"><b>🔒 もらったアドバイス・対策${e.advBy ? `<small>（${esc(e.advBy)}）</small>` : ""}</b>${esc(e.adv)}</div>` : ""}
+    ${mine && e.adv ? `<div class="adv"><b>🔒 Campus Addからのアドバイス</b>${esc(e.adv)}</div>` : ""}
     ${editable ? `<button class="edit" data-e="${esc(e.id)}">直す</button>` : ""}
   </div>`;
 }
@@ -551,11 +551,11 @@ function entry(cid, eid){
     <div class="q reflq"><span class="ql">こうすればよかった・準備しておけばよかった</span><textarea id="r2" placeholder="例：「なぜ他社ではなくうちなのか」に詰まった。同業他社との違いを調べておけばよかった">${esc(e.bad)}</textarea></div>
     <div class="q reflq"><span class="ql">次の選考までにやること</span><textarea id="r3" placeholder="例：同業2社のホームページを見て、違いを3つ書き出す">${esc(e.next)}</textarea></div>
 
-    <p class="sec">もらったアドバイス・対策</p>
+    <p class="sec">Campus Addからのアドバイス</p>
     <p class="lock">🔒 自分だけが見るメモです。提出しても「あしあと」には載りません</p>
-    <div class="q advq"><span class="ql">だれから？</span><div class="pills">${pills("ab", ["Campus Add","大学","先輩・友人","その他"], e.advBy)}</div>
+    <div class="q advq"><span class="ql">相談で言われたこと・一緒に決めた対策</span>
       <textarea id="av" placeholder="例：「他社との違い」は、業界の中での立ち位置 → その会社の強み → 自分がやりたいこと、の順で話す。次までに同業3社を比べた表をつくる">${esc(e.adv)}</textarea></div>
-    <a class="consult" href="https://liff.line.me/2012298807-2Xv8jHql"><span><b>この選考について、Campus Addで相談する</b><small>書いた振り返りを見ながら、次の対策を一緒に考えます</small></span><i>›</i></a>
+    <a class="consult" id="cs" href="https://liff.line.me/2012298807-2Xv8jHql"><span><b>Campus Addに相談する</b><small>入力した内容を保存してから、来館予約のページを開きます</small></span><i>›</i></a>
   </div>
   <p class="msg" id="m" hidden></p>
   <button class="btn" id="ok">保存する</button>
@@ -582,7 +582,7 @@ function entry(cid, eid){
   document.getElementById("bk").onclick = () => go("company", cid);
   document.getElementById("aes").onclick = () => document.getElementById("esq").insertAdjacentHTML("beforeend", esRow({q:"",len:"",ans:""}));
   document.getElementById("aiv").onclick = () => document.getElementById("ivq").insertAdjacentHTML("beforeend", ivRow({q:"",d:""}));
-  document.getElementById("ok").onclick = async () => {
+  const saveEntry = async () => {
     const ph = pick("ph"), kd = NOKIND.includes(ph) ? [] : picks("kd"), dt = val("dt"), rs = pick("rs");
     if(!ph || !dt || !rs || (!NOKIND.includes(ph) && !kd.length)) return showMsg("選考の段階・中身・日付・結果を入れてください");
     const has = k => kd.includes(k);
@@ -594,9 +594,12 @@ function entry(cid, eid){
       gd: has("GD") ? { theme:val("g0"), people:val("g4"), minutes:val("g5"), role:val("g6"), memo:val("g7") } : E0().gd,
       intern: ph==="インターン参加" ? { days:val("n1"), content:val("n2"), link:val("n3") } : E0().intern,
       memo: document.querySelector('[data-b="内容"]').hidden ? "" : val("mm"),
-      good:val("r1"), bad:val("r2"), next:val("r3"), adv:val("av"), advBy:pick("ab") });
-    if(await send({ action:"saveEntry", companyId:cid, entry:n })) go("company", cid);
+      good:val("r1"), bad:val("r2"), next:val("r3"), adv:val("av") });
+    return !!(await send({ action:"saveEntry", companyId:cid, entry:n }));
   };
+  document.getElementById("ok").onclick = async () => { if(await saveEntry()) go("company", cid); };
+  // 相談ボタン：書きかけが消えないよう、先に保存してから来館予約へ
+  document.getElementById("cs").onclick = async ev => { ev.preventDefault(); const to = ev.currentTarget.href; if(await saveEntry()) location.href = to; };
   if(eid) document.getElementById("del").onclick = async () => { if(confirm("このメモを消しますか？") && await send({ action:"deleteEntry", companyId:cid, id:eid })) go("company", cid); };
 }
 function esRow(x){ return `<div class="qa"><div class="two"><label><small class="num">設問</small><input type="text" class="a" maxlength="400" placeholder="例：学生時代に力を入れたこと" value="${esc(x.q)}"></label><label><small>字数</small><input type="text" class="b" maxlength="20" placeholder="例：400" value="${esc(x.len)}"></label></div><label><small>自分の回答（書けたらでOK）</small><textarea class="c" style="min-height:56px" placeholder="例：書いた文章をそのまま貼り付けてOK">${esc(x.ans)}</textarea></label></div>`; }
