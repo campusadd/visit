@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>選考メモ｜Campus Add</title>
-<meta name="description" content="受けた選考を、次の武器に。Campus Addの選考メモ">
-<meta property="og:title" content="選考メモ｜Campus Add">
+<title>選考攻略ノート｜Campus Add</title>
+<meta name="description" content="受けた選考を、次の武器に。Campus Addの選考攻略ノート">
+<meta property="og:title" content="選考攻略ノート｜Campus Add">
 <meta property="og:description" content="受けた選考を、次の武器に。面談で使える、あなた専用の選考記録">
 <link rel="icon" href="favicon.png">
 <style>
@@ -44,7 +44,7 @@ button{font:inherit;color:inherit}
 .cover .rings{position:absolute;left:-7px;top:18px;bottom:18px;display:grid;align-content:space-between}
 .cover .rings i{display:block;width:14px;height:14px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
 .cover .en{font-family:var(--f-num);font-size:12px;letter-spacing:.3em;color:var(--num)}
-.cover h1{font-size:40px;font-weight:700;letter-spacing:.14em;line-height:1.25;margin:2px 0 6px}
+.cover h1{font-size:32px;font-weight:700;letter-spacing:.05em;line-height:1.25;margin:2px 0 6px}
 .cover h1 em{font-style:normal;background:linear-gradient(transparent 62%,#ffe58a 62%)}
 .cover .catch{font-size:16px;font-weight:700;letter-spacing:.08em;margin:0}
 .cover .stamp{position:absolute;right:16px;top:18px;width:74px;height:74px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;line-height:1.3;transform:rotate(-10deg);background:rgba(255,255,255,.85)}
@@ -163,7 +163,7 @@ footer nav a{color:var(--blue);font-weight:700;font-size:12px}
 <body>
 <div class="wrap">
   <div class="demo" id="demobar" hidden>見本です（入力はこの端末の中だけ・どこにも送りません）　<button type="button" id="reset">見本データに戻す</button></div>
-  <div class="bar"><span class="brand"><img src="campus-add-logo.png" alt="Campus Add" width="300" height="98"></span><span class="label">SELECTION NOTE</span></div>
+  <div class="bar"><span class="brand"><img src="campus-add-logo.png" alt="Campus Add" width="300" height="98"></span><span class="label">STRATEGY NOTE</span></div>
   <main id="app"><p class="loading">読み込んでいます…</p></main>
   <footer><nav><a href="https://liff.line.me/2012298807-2Xv8jHql">来館予約</a><a href="https://liff.line.me/2012298807-AJLjQIk8">講座・イベント</a><a href="https://www.campus-add.com/" target="_blank" rel="noopener">WEBサイト</a></nav>© 2026 Campus Add</footer>
 </div>
@@ -186,7 +186,7 @@ const INDUSTRIES = ["メーカー","商社","流通・小売","金融","ソフ�
 const GRADS = ["28卒","29卒","30卒","その他"];
 const IND8 = INDUSTRIES.filter(x => x!=="まだわからない");   // 館内ファイルの業界（提出のときに選ぶ）
 const isIV = k => ["個人面接","集団面接","録画面接"].includes(k);
-const PRIVACY = "株式会社エス・イー・ジャパン【Campus Add】（以下、当社）は、ご入力いただいた個人情報を次の目的で利用します。\n1. 来館予約・イベントの申込・選考メモの受付と、それに関するご連絡\n2. 相談内容・参加の記録と、スタッフ間での引き継ぎ（より良いサポートのため）\n3. 当社（Campus Add）からの、就職活動に関する講座・イベント・個別相談のご案内\n\nなお、このページではLINEログインを利用し、LINEのユーザー識別子を入力内容とひもづけて管理します。\n\n法令に基づく場合を除き、ご本人の同意なく第三者へ提供することはありません。協賛企業などへ情報を提供する場合は、その都度、提供する内容と提供先をお知らせし、ご本人の同意をいただいたうえで行います。\n\n【お問い合わせ窓口】株式会社エス・イー・ジャパン\nTEL：011-577-1396　MAIL：info@sejapan.jp\nプライバシーポリシー：https://www.campus-add.com/privacy-policy";
+const PRIVACY = "株式会社エス・イー・ジャパン【Campus Add】（以下、当社）は、ご入力いただいた個人情報を次の目的で利用します。\n1. 来館予約・イベントの申込・選考攻略ノートの受付と、それに関するご連絡\n2. 相談内容・参加の記録と、スタッフ間での引き継ぎ（より良いサポートのため）\n3. 当社（Campus Add）からの、就職活動に関する講座・イベント・個別相談のご案内\n\nなお、このページではLINEログインを利用し、LINEのユーザー識別子を入力内容とひもづけて管理します。\n\n法令に基づく場合を除き、ご本人の同意なく第三者へ提供することはありません。協賛企業などへ情報を提供する場合は、その都度、提供する内容と提供先をお知らせし、ご本人の同意をいただいたうえで行います。\n\n【お問い合わせ窓口】株式会社エス・イー・ジャパン\nTEL：011-577-1396　MAIL：info@sejapan.jp\nプライバシーポリシー：https://www.campus-add.com/privacy-policy";
 
 /* ===== メモの形 ===== */
 const E0 = () => ({ place:"", es:{qs:[]}, test:{type:"",how:"",memo:""}, iv:{fmt:"",minutes:"",examiners:"",students:"",qs:[],rev:"",mood:""}, gd:{theme:"",people:"",minutes:"",role:"",memo:""}, intern:{days:"",content:"",link:""}, memo:"", good:"", bad:"", next:"" });
@@ -328,7 +328,7 @@ function go(view, a, b){ ({home, register, company, editCompany, entry, submit, 
 function register(){
   const needProfile = !DATA.me.registered;
   app.innerHTML = `
-  <div class="step" style="margin-top:6px"><span class="en">FIRST</span><h2>選考メモをはじめる</h2></div>
+  <div class="step" style="margin-top:6px"><span class="en">FIRST</span><h2>選考攻略ノートをはじめる</h2></div>
   ${needProfile ? `
   <p class="qh" style="margin:0 0 10px">はじめての方は、次の内容を入力してください（来館予約・イベントと共通です。2回目からは入力不要です）</p>
   <div class="form" style="margin-top:0">
@@ -340,7 +340,7 @@ function register(){
     <div class="q"><span class="ql">個人情報の取り扱いについて<span class="req">必須</span></span><p class="privacy">${esc(PRIVACY)}</p>
       <label class="agree"><input type="checkbox" id="pc"> 上記に同意する</label></div>
   </div>` : ""}
-  <div class="consent" style="margin-top:12px"><b>選考メモの使い方</b><br>入力したメモは、Campus Addで次のように使います。
+  <div class="consent" style="margin-top:12px"><b>選考攻略ノートの使い方</b><br>入力したメモは、Campus Addで次のように使います。
     <ol>
       <li>あなたの振り返り用に保存します（スマホを変えても消えません）</li>
       <li>面談のとき、スタッフが一緒に見て相談に使います</li>
@@ -348,7 +348,7 @@ function register(){
       <li>後輩から話を聞きたいと希望があったときは、あなたの了承を得てからおつなぎすることがあります</li>
     </ol>
   </div>
-  <label class="agree" style="margin-top:14px"><input type="checkbox" id="ag"> 選考メモの使い方に同意する</label>
+  <label class="agree" style="margin-top:14px"><input type="checkbox" id="ag"> 選考攻略ノートの使い方に同意する</label>
   <p class="msg" id="m" hidden></p>
   <button class="btn" id="ok">はじめる</button>`;
   document.getElementById("ok").onclick = async () => {
@@ -358,7 +358,7 @@ function register(){
       if(!profile.name || !profile.kana || !profile.univ || !profile.dept || !profile.grad) return showMsg("お名前・ふりがな・大学名・学部学科・卒業予定を入れてください");
       if(!profile.consent) return showMsg("個人情報の取り扱いに同意してください");
     }
-    if(!document.getElementById("ag").checked) return showMsg("選考メモの使い方に同意してください");
+    if(!document.getElementById("ag").checked) return showMsg("選考攻略ノートの使い方に同意してください");
     if(await send({ action:"register", agree:true, profile })) go("home");
   };
 }
@@ -381,9 +381,9 @@ function home(){
   <section class="cover">
     <span class="rings"><i></i><i></i><i></i><i></i></span>
     <span class="stamp">面談で<br>使える！</span>
-    <span class="en">SELECTION NOTE</span>
-    <h1><em>選考メモ</em></h1>
-    <p class="catch">受けた選考を、次の武器に。</p>
+    <span class="en">STRATEGY NOTE</span>
+    <h1><em>選考攻略ノート</em></h1>
+    <p class="catch">書きためるほど、次の面接がラクに</p>
     <div class="flow3">
       <div><span class="ic">📝</span><b>受けたら<br>メモ</b></div><span class="ar">›</span>
       <div><span class="ic">💬</span><b>面談で<br>作戦会議</b></div><span class="ar">›</span>
@@ -404,7 +404,7 @@ function home(){
 function editCompany(id){
   const c = id ? co(id) : { name:"", job:"", route:"", industry:"" };
   app.innerHTML = `
-  <button class="back" id="bk">← ${id?"選考メモにもどる":"一覧へ"}</button>
+  <button class="back" id="bk">← ${id?"選考攻略ノートにもどる":"一覧へ"}</button>
   <div class="step" style="margin-top:6px"><span class="en">COMPANY</span><h2>${id?"企業の情報を直す":"企業を追加する"}</h2></div>
   <div class="form">
     <div class="q"><span class="ql">企業名<span class="req">必須</span></span><input type="text" id="nm" maxlength="60" placeholder="例：北海商事株式会社" value="${esc(c.name)}"></div>
@@ -486,7 +486,7 @@ function entry(cid, eid){
   if(!e.es.qs.length) e.es.qs = [{q:"",len:"",ans:""}];
   if(!e.iv.qs.length) e.iv.qs = [{q:"",d:""}];
   app.innerHTML = `
-  <button class="back" id="bk">← 選考メモにもどる</button>
+  <button class="back" id="bk">← 選考攻略ノートにもどる</button>
   <div class="step" style="margin-top:6px"><span class="en">NOTE</span><h2>${eid?"メモを直す":"選考のメモを追加"}</h2></div>
   ${forCo(c)}
   <div class="form">
@@ -594,7 +594,7 @@ function submit(cid){
   const waiting = c.entries.filter(e => e.result==="結果待ち").length;
   const conds = rewardConds(c.entries), allOk = conds.every(x => x.ok);
   app.innerHTML = `
-  <button class="back" id="bk">← 選考メモにもどる</button>
+  <button class="back" id="bk">← 選考攻略ノートにもどる</button>
   <div class="step" style="margin-top:6px"><span class="en">SUBMIT</span><h2>後輩に残す（提出）</h2></div>
   ${forCo(c)}
   <p class="qh" style="margin:0">あなたのメモが、名前を出さずに館内の体験談ファイル「あしあと」になります。うまくいかなかった選考も、後輩にとっては大切な情報です。</p>

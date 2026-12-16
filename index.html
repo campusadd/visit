@@ -73,6 +73,18 @@ button{font:inherit;color:inherit}
 .me{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;margin-top:14px}
 .me b{font-size:15px;font-weight:700}
 .linkbtn{border:1.5px solid var(--blue);background:transparent;color:var(--blue);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#meText{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mebtns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}
+.mebtns .linkbtn{text-align:center}
+a.linkbtn{text-decoration:none;display:inline-block}
+.linkbtn.memo{border-color:#e07b39;color:#c4621f}
+.memocard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:#fff repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#f1e9da 25px,#f1e9da 26px);border:1.5px solid #f0c9ad;border-left:6px solid #e07b39;border-radius:14px;padding:14px 14px 14px 12px}
+.memocard .mc-ic{font-size:28px}
+.memocard .mc-tx{display:grid;gap:2px}
+.memocard small{font-size:11px;font-weight:700;color:#c4621f;letter-spacing:.06em}
+.memocard b{font-size:16px}
+.memocard .mc-tx span{font-size:12.5px;color:var(--muted);line-height:1.6}
+.memocard .mc-go{width:30px;height:30px;border-radius:50%;border:2px solid #e07b39;color:#e07b39;display:grid;place-items:center;font-size:20px;font-weight:700;line-height:1}
 .linkbtn .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--blue);color:var(--surface);font-size:11px;margin-left:6px;padding:0 5px}
 
 .step{display:grid;gap:4px;margin:34px 0 14px}
@@ -361,7 +373,7 @@ button{font:inherit;color:inherit}
         </dl>
       </div>
     </header>
-    <div class="me" id="me" hidden><span id="meText"></span><button class="linkbtn" type="button" id="toMine">予約・来館の記録<span class="n" id="mineN" hidden></span></button></div>
+    <div class="me" id="me" hidden><span id="meText"></span><span class="mebtns"><a class="linkbtn memo" href="https://liff.line.me/2012298807-kgJucTwh">選考攻略ノート</a><button class="linkbtn" type="button" id="toMine">予約・来館の記録<span class="n" id="mineN" hidden></span></button></span></div>
     <div class="notice" id="notice" hidden></div>
     <div class="refask" id="refAsk" hidden></div>
 
@@ -445,6 +457,7 @@ button{font:inherit;color:inherit}
       <p class="dline" id="dLine" hidden></p>
       <img class="photo" src="photo-done.jpg" alt="Campus Addのテーブルに置かれたWelcomeの飾り" width="800" height="533" loading="lazy">
       <p>当日は、予約した時間にCampus Addへお越しください。<br>キャンセルは、前日までならこのページの「予約の確認」からできます。<br>利用日当日のキャンセルや来館が遅くなる場合は、LINEでご連絡ください。</p>
+      <a class="memocard" href="https://liff.line.me/2012298807-kgJucTwh"><span class="mc-ic" aria-hidden="true">📝</span><span class="mc-tx"><small>相談の前にやっておくと得すること</small><b>受けた選考を「選考攻略ノート」に</b><span>聞かれたこと・答えたことを書いておくと、相談の時間をまるごと次の対策に使えます。</span></span><span class="mc-go" aria-hidden="true">›</span></a>
       <button class="cta ghost" type="button" id="dHome">続けて別の日も予約する</button>
     </div>
   </main>
@@ -475,7 +488,7 @@ button{font:inherit;color:inherit}
   </main>
   <footer class="foot">
     <span class="brand"><img src="campus-add-logo.png" alt="Campus Add" width="300" height="98"></span>
-    <nav><a href="https://liff.line.me/2012298807-AJLjQIk8">講座・イベント</a><a href="https://www.campus-add.com/" target="_blank" rel="noopener">Campus Add WEBサイト</a><a href="https://www.campus-add.com/privacy-policy" target="_blank" rel="noopener">プライバシーポリシー</a><a href="https://campus-add.com/commitment" target="_blank" rel="noopener">就活ハラスメント防止の取り組み</a><a href="https://lin.ee/wpTDw7N" target="_blank" rel="noopener">公式LINE</a></nav>
+    <nav><a href="https://liff.line.me/2012298807-AJLjQIk8">講座・イベント</a><a href="https://liff.line.me/2012298807-kgJucTwh">選考攻略ノート</a><a href="https://www.campus-add.com/" target="_blank" rel="noopener">Campus Add WEBサイト</a><a href="https://www.campus-add.com/privacy-policy" target="_blank" rel="noopener">プライバシーポリシー</a><a href="https://campus-add.com/commitment" target="_blank" rel="noopener">就活ハラスメント防止の取り組み</a><a href="https://lin.ee/wpTDw7N" target="_blank" rel="noopener">公式LINE</a></nav>
     <small>© 2026 Campus Add ／ 株式会社エス・イー・ジャパン</small>
   </footer>
 </div>
