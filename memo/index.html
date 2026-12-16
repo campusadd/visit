@@ -345,7 +345,7 @@ function calUrl(c){
     dates = d+"T"+p(h)+p(m)+"00/"+endDay+"T"+p(e.getHours())+p(e.getMinutes())+"00"; }
   else { const t=new Date(n.date+"T00:00"); t.setDate(t.getDate()+1); const p=x=>String(x).padStart(2,"0"); dates = d+"/"+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate()); }
   const q = new URLSearchParams({ action:"TEMPLATE", text:`${c.name} ${n.what||"選考"}`, dates, ctz:"Asia/Tokyo",
-    details:"前の選考のメモを見返してから行こう（選考攻略ノート）\nhttps://liff.line.me/"+CONFIG.liffId+"\n\n※ 日時が変わったら、この予定も直してください（ノートで日時を変えても、この予定は自動では直りません）" });
+    details:"前の選考のメモを見返してから行こう（選考攻略ノート）\nhttps://liff.line.me/"+CONFIG.liffId+"\n\n※ 日時が変わった場合は、この予定を削除し、選考攻略ノートから登録し直してください。" });
   return "https://calendar.google.com/calendar/render?"+q.toString().replace(/\+/g,"%20");
 }
 function openOutside(url){
@@ -577,16 +577,16 @@ function nextBox(c, editing){
       <div class="row" style="justify-content:space-between"><button class="lk" id="nxe">${past?"次の予定を入れる":"日時を変える"}</button><button class="lk" id="nxd" style="color:var(--muted)">消す</button></div>`;
     if(!past) document.getElementById("nxc").onclick = () => openOutside(calUrl(c));
     document.getElementById("nxe").onclick = () => nextBox(c, true);
-    document.getElementById("nxd").onclick = async () => { if(!past && !confirm("次の選考の予定を消します。\n前にカレンダーに入れた予定は、自動では消えません。カレンダーアプリで消してください。")) return; if(await send({ action:"setNext", id:c.id, date:"" })) go("company", c.id); };
+    document.getElementById("nxd").onclick = async () => { if(!past && !confirm("次の選考の予定を消します。\nカレンダーに登録している予定は、自動では消えません。ご自身でカレンダーアプリから削除してください。")) return; if(await send({ action:"setNext", id:c.id, date:"" })) go("company", c.id); };
     return;
   }
   box.innerHTML = `<span class="ql">📅 次の選考の予定<span class="opt">任意</span></span>
-    ${n.date && n.date>=todayStr() ? `<p class="warn">⚠ 前の予定（${esc(nextText(n))}）をカレンダーに入れていたら、その予定は自動では消えません。カレンダーアプリで消すか、日時を直してください</p>` : ""}
+    ${n.date && n.date>=todayStr() ? `<p class="warn">⚠ 前の予定（${esc(nextText(n))}）をカレンダーに登録している場合、その予定は自動では消えません。ご自身でカレンダーアプリから削除し、保存後にもう一度［Googleカレンダーに入れる］を押してください。</p>` : ""}
     <div class="row"><input type="date" id="nd" value="${esc(n.date && n.date>=todayStr() ? n.date : "")}"><input type="time" id="nt" value="${esc(n.time||"")}" step="300">
       </div>
     <div class="pills">${pills("nw", PHASES, n.what)}</div>
     <button class="btn sub" id="nxs">保存する</button>
-    <p class="qh" style="margin:0">ここはノートのメモ用です。カレンダーに入れた予定は、日時が変わっても自動では直りません</p>`;
+    <p class="qh" style="margin:0">ここはノートのメモ用です。ここで日時を変えても、カレンダーの予定は変わりません。</p>`;
   document.getElementById("nxs").onclick = async () => {
     const date = val("nd");
     if(!date) return showMsg("日付を選んでください");
