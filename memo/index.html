@@ -184,6 +184,7 @@ const OFFER = ["承諾した","検討中","辞退した"];
 const ROUTES = ["本選考","早期選考","インターン経由","その他"];
 const INDUSTRIES = ["メーカー","商社","流通・小売","金融","ソフトウェア・通信","広告・出版・マスコミ","サービス・インフラ","官公庁・公社・団体","まだわからない"];
 const GRADS = ["28卒","29卒","30卒","その他"];
+const IND8 = INDUSTRIES.filter(x => x!=="まだわからない");   // 館内ファイルの業界（提出のときに選ぶ）
 const isIV = k => ["個人面接","集団面接","録画面接"].includes(k);
 const PRIVACY = "株式会社エス・イー・ジャパン【Campus Add】（以下、当社）は、ご入力いただいた個人情報を次の目的で利用します。\n1. 来館予約・イベントの申込・選考メモの受付と、それに関するご連絡\n2. 相談内容・参加の記録と、スタッフ間での引き継ぎ（より良いサポートのため）\n3. 当社（Campus Add）からの、就職活動に関する講座・イベント・個別相談のご案内\n\nなお、このページではLINEログインを利用し、LINEのユーザー識別子を入力内容とひもづけて管理します。\n\n法令に基づく場合を除き、ご本人の同意なく第三者へ提供することはありません。協賛企業などへ情報を提供する場合は、その都度、提供する内容と提供先をお知らせし、ご本人の同意をいただいたうえで行います。\n\n【お問い合わせ窓口】株式会社エス・イー・ジャパン\nTEL：011-577-1396　MAIL：info@sejapan.jp\nプライバシーポリシー：https://www.campus-add.com/privacy-policy";
 
@@ -280,7 +281,7 @@ function demoApi(){
     if(b.action==="offer"){ co(b.id).offer=b.offer; save(); return out(); }
     if(b.action==="submit"){ const c=co(b.id); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。");
       const got = !!(b.email && S.reward.on && S.reward.left>0 && rewardConds(c.entries).every(x=>x.ok)); if(got) S.reward.left--;
-      Object.assign(c, { status:"sent", final:b.final, offer:b.final==="内定"?b.offer:"", advice:b.advice }); save(); return out({ submitted:true, rewarded:got }); }
+      Object.assign(c, { status:"sent", industry:b.industry, final:b.final, offer:b.final==="内定"?b.offer:"", advice:b.advice }); save(); return out({ submitted:true, rewarded:got }); }
     return ng("不明な操作です。");
   }};
 }
@@ -603,6 +604,7 @@ function submit(cid){
       <div class="pills">${pills("fn", FINAL)}</div>
       <div id="ofq" hidden><small>内定の場合：今の状況</small><div class="pills">${pills("of", OFFER)}</div>
       <p class="qh" style="margin:4px 0 0">あとで承諾・辞退したら、提出したあとでも更新できます</p></div></div>
+    <div class="q"><span class="ql">業界<span class="req">必須</span></span><p class="qh">館内のファイルは業界ごとに並んでいます。いちばん近いものを選んでください</p><div class="pills">${pills("ind", IND8, IND8.includes(c.industry) ? c.industry : "")}</div></div>
     <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい"></textarea></div>
 
     <div class="preview"><div class="pt">▼ 「あしあと」に載る内容（このまま載ります）</div><div class="tl">${sortE(c).map(e => entView(e, false)).join("")}</div></div>
@@ -629,11 +631,12 @@ function submit(cid){
     if(waiting) return;
     const fn = pick("fn");
     if(!fn) return showMsg("この企業の結果を選んでください");
+    if(!pick("ind")) return showMsg("業界を選んでください");
     if(fn==="内定" && !pick("of")) return showMsg("内定の今の状況を選んでください");
     if(!document.getElementById("ck").checked) return showMsg("読み返しのチェックを入れてください");
     const em = allOk ? val("em") : "";
     if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return showMsg("メールアドレスの形を確かめてください");
-    const r = await send({ action:"submit", id:cid, final:fn, offer:fn==="内定"?pick("of"):"", advice:val("adv"), checked:true, email:em });
+    const r = await send({ action:"submit", id:cid, industry:pick("ind"), final:fn, offer:fn==="内定"?pick("of"):"", advice:val("adv"), checked:true, email:em });
     if(r) go("done", cid, !!r.rewarded);
   };
 }
