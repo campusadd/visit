@@ -624,7 +624,7 @@ function entry(cid, eid, from){
   };
   app.querySelectorAll('input[name="kd"]').forEach(i => i.onchange = refresh);
   app.querySelectorAll('input[name="ph"]').forEach(i => i.onchange = () => {
-    if(i.value==="書類選考" && !picks("kd").length) ["ES","適性検査"].forEach(k => document.querySelector(`input[name="kd"][value="${k}"]`).checked = true);
+    if(i.value==="書類選考" && !picks("kd").length) document.querySelector('input[name="kd"][value="ES"]').checked = true;
     refresh();
   });
   refresh();
