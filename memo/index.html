@@ -202,7 +202,7 @@ const INDUSTRIES = ["メーカー","商社","流通・小売","金融","ソフ�
 const GRADS = ["28卒","29卒","30卒","その他"];
 const IND8 = INDUSTRIES.filter(x => x!=="まだわからない");   // 館内ファイルの業界（提出のときに選ぶ）
 const isIV = k => ["個人面接","集団面接","録画面接"].includes(k);
-const PRIVACY = "株式会社エス・イー・ジャパン【Campus Add】（以下、当社）は、選考攻略ノートでお預かりする個人情報（登録情報・選考の記録・メールアドレス）を、次の目的で利用します。\n1. 選考攻略ノートの保存と、それに関するご連絡（登録情報は来館予約・イベントの申込と共通です）\n2. 面談・相談のときにスタッフが閲覧し、より良いサポートのためにスタッフ間で引き継ぐこと\n3. 「提出」された企業の選考の記録を、氏名・大学名など個人が分かる情報を除いたうえで、館内の体験談資料「あしあと」として後輩の就職活動に役立てること\n4. 謝礼（Amazonギフト券）の送付（メールアドレスは送付後に削除します）\n5. 当社（Campus Add）からの、就職活動に関する講座・イベント・個別相談のご案内\n\nなお、このページではLINEログインを利用し、LINEのユーザー識別子を入力内容とひもづけて管理します。\n\n法令に基づく場合を除き、ご本人の同意なく第三者へ提供することはありません。協賛企業などへ情報を提供する場合は、その都度、提供する内容と提供先をお知らせし、ご本人の同意をいただいたうえで行います。\n\n【お問い合わせ窓口】株式会社エス・イー・ジャパン\nTEL：011-577-1396　MAIL：info@sejapan.jp\nプライバシーポリシー：https://www.campus-add.com/privacy-policy";
+const PRIVACY = "株式会社エス・イー・ジャパン【Campus Add】（以下、当社）は、選考攻略ノートでお預かりする個人情報（登録情報・選考の記録・メールアドレス）を、次の目的で利用します。\n1. 選考攻略ノートの保存と、それに関するご連絡（登録情報は来館予約・イベントの申込と共通です）\n2. 面談・相談のときにスタッフが閲覧し、より良いサポートのためにスタッフ間で引き継ぐこと\n3. 「提出」された企業の選考の記録を、氏名・大学名など個人が分かる情報を除いたうえで、館内の就活体験談（あしあと）として後輩の就職活動に役立てること\n4. 謝礼（Amazonギフト券）の送付（メールアドレスは送付後に削除します）\n5. 当社（Campus Add）からの、就職活動に関する講座・イベント・個別相談のご案内\n\nなお、このページではLINEログインを利用し、LINEのユーザー識別子を入力内容とひもづけて管理します。\n\n法令に基づく場合を除き、ご本人の同意なく第三者へ提供することはありません。協賛企業などへ情報を提供する場合は、その都度、提供する内容と提供先をお知らせし、ご本人の同意をいただいたうえで行います。\n\n【お問い合わせ窓口】株式会社エス・イー・ジャパン\nTEL：011-577-1396　MAIL：info@sejapan.jp\nプライバシーポリシー：https://www.campus-add.com/privacy-policy";
 
 /* ===== メモの形 ===== */
 const E0 = () => ({ place:"", es:{qs:[]}, test:{type:"",how:"",memo:""}, iv:{fmt:"",minutes:"",examiners:"",students:"",qs:[],rev:"",mood:""}, gd:{theme:"",people:"",minutes:"",role:"",memo:""}, intern:{days:"",content:"",link:""}, memo:"", good:"", bad:"", next:"", adv:"" });
@@ -360,7 +360,7 @@ function register(){
     <ol>
       <li>あなたの振り返り用に保存します（スマホを変えても消えません）</li>
       <li>面談のとき、スタッフが一緒に見て相談に使います</li>
-      <li>「提出」した企業のメモは、名前を出さずに館内の体験談ファイル「あしあと」に載せます（提出するまでは載せません）</li>
+      <li>「提出」した企業のメモは、名前を出さずに館内の就活体験談（あしあと）に載せます（提出するまでは載せません）</li>
       <li>後輩から話を聞きたいと希望があったときは、あなたの了承を得てからおつなぎすることがあります</li>
     </ol>
   </div>
@@ -411,7 +411,7 @@ function home(){
       <div><span class="ic">🎯</span><b>次の選考で<br>活かす</b></div>
     </div>
   </section>
-  <div class="giftnote"><span class="gi" aria-hidden="true">🎁</span><span><b>受験が終わった企業は「提出」できます</b>提出された選考の記録は、氏名を伏せたうえで、後輩たちのための貴重な情報資料として館内で閲覧・保管します。</span></div>
+  <div class="giftnote"><span class="gi" aria-hidden="true">🎁</span><span><b>受験が終わった企業は「提出」できます</b>提出された選考の記録は、氏名を伏せたうえで、後輩たちのための貴重な情報資料「就活体験談（あしあと）」として、館内で閲覧・保管します。</span></div>
 
   <div class="step"><span class="en">COMPANIES</span><h2>受験企業</h2></div>
   ${ready.length ? `<div class="ready">✓ 受験が終わった企業が${ready.length}社あります。提出して後輩に残しませんか？</div>` : ""}
@@ -566,7 +566,7 @@ function entry(cid, eid){
     <div class="q reflq"><span class="ql">次の選考までにやること</span><textarea id="r3" placeholder="例：同業2社のホームページを見て、違いを3つ書き出す">${esc(e.next)}</textarea></div>
 
     <p class="sec">Campus Addからのアドバイス</p>
-    <p class="lock">🔒 自分だけが見るメモです。提出しても「あしあと」には載りません</p>
+    <p class="lock">🔒 自分だけが見るメモです。提出しても就活体験談（あしあと）には載りません</p>
     <div class="q advq"><span class="ql">相談で言われたこと・一緒に決めた対策</span>
       <textarea id="av" placeholder="例：「他社との違い」は、業界の中での立ち位置 → その会社の強み → 自分がやりたいこと、の順で話す。次までに同業3社を比べた表をつくる">${esc(e.adv)}</textarea></div>
     <a class="consult" id="cs" href="https://liff.line.me/2012298807-2Xv8jHql"><span><b>Campus Addに相談する</b><small>入力した内容を保存してから、来館予約のページを開きます</small></span><i>›</i></a>
@@ -630,7 +630,7 @@ function submit(cid){
   <button class="back" id="bk">← 選考攻略ノートにもどる</button>
   <div class="step" style="margin-top:6px"><span class="en">SUBMIT</span><h2>後輩に残す（提出）</h2></div>
   ${forCo(c)}
-  <p class="qh" style="margin:0">あなたのメモが、名前を出さずに館内の体験談ファイル「あしあと」になります。うまくいかなかった選考も、後輩にとっては大切な情報です。</p>
+  <p class="qh" style="margin:0">あなたのメモが、名前を出さずに館内の就活体験談（あしあと）になります。うまくいかなかった選考も、後輩にとっては大切な情報です。</p>
   ${waiting ? `<p class="msg">「結果待ち」のメモが${waiting}件あります。結果を直してから提出してください。</p>` : ""}
   <div class="form">
     <div class="q"><span class="ql">この企業の結果（今の時点で）<span class="req">必須</span></span>
@@ -640,7 +640,7 @@ function submit(cid){
     <div class="q"><span class="ql">業界<span class="req">必須</span></span><p class="qh">館内のファイルは業界ごとに並んでいます。いちばん近いものを選んでください</p><div class="pills">${pills("ind", IND8, IND8.includes(c.industry) ? c.industry : "")}</div></div>
     <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい"></textarea></div>
 
-    <div class="preview"><div class="pt">▼ 「あしあと」に載る内容（このまま載ります）</div><div class="tl">${sortE(c).map(e => entView(e, false, false)).join("")}</div></div>
+    <div class="preview"><div class="pt">▼ 就活体験談（あしあと）に載る内容（このまま載ります）</div><div class="tl">${sortE(c).map(e => entView(e, false, false)).join("")}</div></div>
     <div class="chk"><span class="ql">上の内容を読み返してください</span>
       <ul><li>自分の名前・大学名・ゼミ・部活・サークル名・アルバイト先など、あなただとわかる言葉は入っていませんか？</li>
       <li>入っていたら、いったんもどって、そのメモの「直す」から消してください</li></ul>
@@ -653,7 +653,7 @@ function submit(cid){
           ${allOk ? "" : `<p class="ngnote">×の項目を書き足すと、謝礼の対象になります。メモの「直す」から書き足せます（このまま提出もできますが、謝礼はお送りできません）。</p>`}
           <p class="qh" style="margin:0">※ スタッフが内容を確かめてからお送りします。記入例とくらべて内容がとても少ない場合は、お送りできないことがあります。</p>
           <div class="q" style="padding:10px 12px" ${allOk?"":"hidden"}><label><small>受け取るメールアドレス（いらなければ空欄で）</small><input type="email" id="em" maxlength="120" autocomplete="email" placeholder="例：campus@example.com"></label>
-          <p class="qh" style="margin:2px 0 0">このアドレスは謝礼を送るためだけに使い、「あしあと」には載りません。送ったあとは消します。</p></div></div>`
+          <p class="qh" style="margin:2px 0 0">このアドレスは謝礼を送るためだけに使い、就活体験談（あしあと）には載りません。送ったあとは消します。</p></div></div>`
       : `<div class="reward"><b>🎁 今年度の謝礼の受付は終了しました。</b><span>提出は引き続き大歓迎です！</span></div>`}
   </div>
   <p class="msg" id="m" hidden></p>
