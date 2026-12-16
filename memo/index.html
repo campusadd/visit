@@ -320,7 +320,7 @@ function demoApi(){
     if(b.action==="offer"){ co(b.id).offer=b.offer; save(); return out(); }
     if(b.action==="setEnded"){ const c=co(b.id); if(b.ended){ if(!c.entries.length) return ng("メモが1つもありません。受けた選考をメモしてから押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。結果を直してから押してください。"); }
       c.status = b.ended ? "ended" : "open"; save(); return out(); }
-    if(b.action==="unsubmit"){ const c=co(b.id); if(c.status!=="sent" || c.undoable===false) return ng("ここでは取り消せません。"); c.status="ended"; save(); return out({ unsubmitted:true }); }
+    if(b.action==="unsubmit"){ const c=co(b.id); if(c.status!=="sent" || c.undoable===false) return ng("ここでは取り消せません。"); c.status="ended"; c.final=""; c.offer=""; save(); return out({ unsubmitted:true }); }
     if(b.action==="submit"){ const c=co(b.id); if(c.status!=="ended") return ng("先に「選考が終わった → 提出へ」を押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。");
       const got = !!(b.email && S.reward.on && S.reward.left>0 && rewardConds(c.entries).every(x=>x.ok)); if(got) S.reward.left--;
       Object.assign(c, { status:"sent", undoable:true, industry:b.industry, final:b.final, offer:b.final==="内定"?b.offer:"", advice:b.advice }); save(); return out({ submitted:true, rewarded:got }); }
@@ -357,7 +357,7 @@ const canSubmit = c => c.status==="ended";
 const sortE = c => [...c.entries].sort((a,b)=> (a.date||"").localeCompare(b.date||""));
 const chipOf = e => `<span class="${resCls(e.result)}">${esc(e.phase)}${e.kinds.length?"（"+esc(e.kinds.join("・"))+"）":""}${e.result&&!["結果待ち","合否なし"].includes(e.result)?"："+esc(e.result):""}</span>`;
 const mins = v => /^\d+$/.test(v||"") ? v+"分" : (v||"");
-const resultLine = c => c.final ? "｜結果："+esc(c.final)+(c.offer?"（"+esc(c.offer)+"）":"") : "";
+const resultLine = c => c.status==="sent" && c.final ? "｜結果："+esc(c.final)+(c.offer?"（"+esc(c.offer)+"）":"") : "";
 function pills(name, arr, cur, multi){ const on = v => multi ? (cur||[]).includes(v) : v===cur;
   return arr.map(v => `<label><input type="${multi?"checkbox":"radio"}" name="${name}" value="${esc(v)}" ${on(v)?"checked":""}><span>${esc(v)}</span></label>`).join(""); }
 function pick(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ""; }
@@ -740,7 +740,7 @@ function submit(cid){
       <div id="ofq" ${dr.fn==="内定"?"":"hidden"}><small>内定の場合：今の状況</small><div class="pills">${pills("of", OFFER, dr.of)}</div>
       <p class="qh" style="margin:4px 0 0">あとで承諾・辞退したら、提出したあとでも更新できます</p></div></div>
     <div class="q"><span class="ql">業界<span class="req">必須</span></span><p class="qh">館内のファイルは業界ごとに並んでいます。いちばん近いものを選んでください</p><div class="pills">${pills("ind", IND8, dr.ind || (IND8.includes(c.industry) ? c.industry : ""))}</div></div>
-    <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい">${esc(dr.adv||"")}</textarea></div>
+    <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい">${esc(dr.adv ?? c.advice ?? "")}</textarea></div>
 
     <div class="preview"><div class="pt">▼ 就活体験談（あしあと）に載る内容（このまま載ります）</div><div class="tl">${sortE(c).map(e => entView(e, true, false)).join("")}</div></div>
     <div class="chk"><span class="ql">上の内容を読み返してください</span>
