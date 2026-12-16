@@ -73,6 +73,11 @@ button{font:inherit;color:inherit}
 .tag{flex:none;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .tag.go{background:var(--few-soft);color:var(--few)}
 .tag.can{background:var(--ok-soft);color:var(--ok)}
+.endbox{display:grid;gap:8px;background:var(--ok-soft);border:1px solid var(--ok-line);border-radius:16px;padding:14px 16px;margin-top:14px;font-size:13px;color:var(--muted)}
+.endbox b{color:var(--ok);font-size:15px}
+.endbox .btn{margin-top:4px}
+.linkish{border:none;background:none;color:var(--blue);text-decoration:underline;font-size:12.5px;cursor:pointer;padding:6px 0;font-weight:700}
+.undo{text-align:center;margin-top:4px}
 .tag.sent{background:var(--soft);color:var(--muted)}
 .btn{display:block;width:100%;border:none;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;padding:13px;cursor:pointer;letter-spacing:.08em;margin-top:14px}
 .btn.sub{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
@@ -269,12 +274,12 @@ function demoApi(){
           iv:{fmt:"対面",minutes:"30分くらい",examiners:"2",students:"",qs:[{q:"自己PR",d:"「なぜそう思うのか」を2回深掘り"},{q:"ガクチカ",d:"チームで意見が割れたときどうしたか"},{q:"志望動機",d:"他の商社ではだめな理由"}],rev:"入社1年目の仕事の流れを聞いた",mood:"穏やか"},
           good:"最初の1分で結論から話せた", bad:"他社との違いを聞かれて詰まった", next:"最終までに支店の取引先を調べる", adv:"「他社との違い」は、地域での立ち位置 → この銀行の強み → 自分がやりたいこと、の順で話す。最終の前に、支店の取引先を3つ調べて話せるようにする" })
       ]},
-      { id:"c2", name:"道央システム（見本）", job:"SE職", route:"インターン経由", industry:"ソフトウェア・通信", status:"open", entries:[
+      { id:"c2", name:"道央システム（見本）", job:"SE職", route:"インターン経由", industry:"ソフトウェア・通信", status:"ended", entries:[
         ent({ id:"e4", phase:"インターン選考", kinds:["ES"], date:"2026-08-01", result:"通過", es:{qs:[{q:"インターンに参加して学びたいこと",len:"200",ans:""}]} }),
         ent({ id:"e5", phase:"インターン参加", kinds:[], date:"2026-09-10", result:"合否なし", intern:{days:"3日間（対面）",content:"チームでアプリの企画をつくり、最終日に社員の前で発表",link:"参加者は早期選考の案内あり"}, good:"社員さんに質問しまくった" }),
         ent({ id:"e6", phase:"一次選考", kinds:["GD"], date:"2026-11-15", result:"不通過", gd:{theme:"地方の高齢者がスマホを使うには",people:"5",minutes:"40",role:"書記",memo:"オンライン。社員1人が見ているだけ"}, bad:"書記に回って発言が少なかった", next:"役割に関係なく最初に1回は意見を言う" })
       ]},
-      { id:"c3", name:"さっぽろ銀行（見本）", job:"総合職（地域コース）", route:"本選考", industry:"金融", status:"sent", final:"内定", offer:"承諾した", entries:[
+      { id:"c3", name:"さっぽろ銀行（見本）", job:"総合職（地域コース）", route:"本選考", industry:"金融", status:"sent", undoable:false, final:"内定", offer:"承諾した", entries:[
         ent({ id:"e7", phase:"最終選考", kinds:["個人面接"], date:"2026-10-30", result:"通過", place:"本店", iv:{fmt:"対面",minutes:"20",examiners:"3",students:"",qs:[{q:"入社の意思",d:""}],rev:"",mood:"緊張感あり"} })
       ]}
     ]
@@ -292,12 +297,15 @@ function demoApi(){
     if(b.action==="saveCompany"){ const p=b.company; if(p.id){ Object.assign(co(p.id), p); save(); return out({savedId:p.id}); }
       const c=Object.assign({ id:"c"+Date.now(), status:"open", entries:[] }, p); S.companies.unshift(c); save(); return out({savedId:c.id}); }
     if(b.action==="deleteCompany"){ S.companies = S.companies.filter(c => c.id!==b.id); save(); return out(); }
-    if(b.action==="saveEntry"){ const c=co(b.companyId), e=ent(b.entry); if(!e.id) e.id="e"+Date.now(); const i=c.entries.findIndex(x=>x.id===e.id); if(i>=0) c.entries[i]=e; else c.entries.push(e); save(); return out({savedId:e.id}); }
+    if(b.action==="saveEntry"){ const c=co(b.companyId), e=ent(b.entry); if(!e.id) e.id="e"+Date.now(); if(c.status==="ended" && e.result==="結果待ち") c.status="open"; const i=c.entries.findIndex(x=>x.id===e.id); if(i>=0) c.entries[i]=e; else c.entries.push(e); save(); return out({savedId:e.id}); }
     if(b.action==="deleteEntry"){ const c=co(b.companyId); c.entries=c.entries.filter(x=>x.id!==b.id); save(); return out(); }
     if(b.action==="offer"){ co(b.id).offer=b.offer; save(); return out(); }
-    if(b.action==="submit"){ const c=co(b.id); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。");
+    if(b.action==="setEnded"){ const c=co(b.id); if(b.ended){ if(!c.entries.length) return ng("メモが1つもありません。受けた選考をメモしてから押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。結果を直してから押してください。"); }
+      c.status = b.ended ? "ended" : "open"; save(); return out(); }
+    if(b.action==="unsubmit"){ const c=co(b.id); if(c.status!=="sent" || c.undoable===false) return ng("ここでは取り消せません。"); c.status="ended"; save(); return out({ unsubmitted:true }); }
+    if(b.action==="submit"){ const c=co(b.id); if(c.status!=="ended") return ng("先に「この企業の受験が終わった」を押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。");
       const got = !!(b.email && S.reward.on && S.reward.left>0 && rewardConds(c.entries).every(x=>x.ok)); if(got) S.reward.left--;
-      Object.assign(c, { status:"sent", industry:b.industry, final:b.final, offer:b.final==="内定"?b.offer:"", advice:b.advice }); save(); return out({ submitted:true, rewarded:got }); }
+      Object.assign(c, { status:"sent", undoable:true, industry:b.industry, final:b.final, offer:b.final==="内定"?b.offer:"", advice:b.advice }); save(); return out({ submitted:true, rewarded:got }); }
     return ng("不明な操作です。");
   }};
 }
@@ -309,7 +317,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const md = d => { if(!d) return ""; const t=new Date(d+"T00:00"); return t.getFullYear()+"/"+(t.getMonth()+1)+"/"+t.getDate()+"（"+"日月火水木金土"[t.getDay()]+"）"; };
 const co = id => DATA.companies.find(c => c.id === id);
 const resCls = r => r==="通過"||r==="内定" ? "pass" : r==="不通過"||r==="不合格" ? "fail" : r==="結果待ち" ? "wait" : "";
-const canSubmit = c => c.status==="open" && c.entries.length>0 && c.entries.every(e => e.result!=="結果待ち");
+const canSubmit = c => c.status==="ended";
 const sortE = c => [...c.entries].sort((a,b)=> (a.date||"").localeCompare(b.date||""));
 const chipOf = e => `<span class="${resCls(e.result)}">${esc(e.phase)}${e.kinds.length?"（"+esc(e.kinds.join("・"))+"）":""}${e.result&&!["結果待ち","合否なし"].includes(e.result)?"："+esc(e.result):""}</span>`;
 const mins = v => /^\d+$/.test(v||"") ? v+"分" : (v||"");
@@ -388,10 +396,10 @@ addEventListener("resize", () => fitLine(document.querySelector(".cover .catch")
 function home(){
   if(!DATA.me.agreed) return register();
   const ready = DATA.companies.filter(canSubmit);
-  const open = DATA.companies.filter(c => c.status==="open");
-  const sent = DATA.companies.filter(c => c.status!=="open");
+  const open = DATA.companies.filter(c => c.status!=="sent");
+  const sent = DATA.companies.filter(c => c.status==="sent");
   const card = c => {
-    const tag = c.status!=="open" ? `<span class="tag sent">提出済み</span>` : canSubmit(c) ? `<span class="tag can">受験終了・提出可能</span>` : `<span class="tag go">選考中</span>`;
+    const tag = c.status==="sent" ? `<span class="tag sent">提出済み</span>` : canSubmit(c) ? `<span class="tag can">受験終了・提出可能</span>` : `<span class="tag go">選考中</span>`;
     return `<button class="card" data-c="${esc(c.id)}">
       <span class="top"><b>${esc(c.name)}</b>${tag}</span>
       <span class="sub">${esc(c.job)}｜${esc(c.route)}${resultLine(c)}</span>
@@ -476,7 +484,7 @@ function entView(e, editable, mine=true){
 function company(id){
   const c = co(id);
   if(!c) return go("home");
-  const open = c.status==="open";
+  const open = c.status!=="sent", ended = c.status==="ended";
   app.innerHTML = `
   <button class="back" id="bk">← 一覧へ</button>
   <div class="co"><span class="k">${esc(c.industry||"")}</span><span class="d">${esc(c.name)}</span><span class="x">${esc(c.job)}｜${esc(c.route)}${resultLine(c)}</span>
@@ -489,16 +497,33 @@ function company(id){
   <div class="tl">${sortE(c).map(e => entView(e, open)).join("") || `<div class="empty">まだメモがありません。選考を受けたら追加しましょう</div>`}</div>
   <p class="msg" id="m" hidden></p>
   ${open ? `
-    <button class="btn" id="add">＋ 選考のメモを追加する</button>
-    <button class="btn sub" id="sub">この企業の受験が終わった（提出へ）</button>` :
-    `<p class="qh" style="margin-top:14px;text-align:center">提出済みです。ありがとうございました！</p>`}`;
+    ${ended ? `<div class="endbox"><b>✓ この企業の受験は終わりました</b><span>提出すると、就活体験談（あしあと）として後輩に残せます。</span>
+      <button class="btn" id="sub">提出へ進む</button><button class="linkish" id="reopen">まだ選考が続いていた（選考中にもどす）</button></div>` : ""}
+    <button class="btn${ended ? " sub" : ""}" id="add">＋ 選考のメモを追加する</button>
+    ${ended ? "" : `<button class="btn sub" id="end">この企業の受験が終わった</button>
+    <p class="qh" style="margin:6px 0 0;text-align:center">内定・不合格・辞退などで、この企業の選考がすべて終わったら押してください</p>`}` :
+    `<p class="qh" style="margin-top:14px;text-align:center">提出済みです。ありがとうございました！</p>
+    ${c.undoable ? `<div class="undo"><button class="linkish" id="undo">間違えて提出した場合：提出を取り消す</button></div>` : ""}`}`;
   document.getElementById("bk").onclick = () => go("home");
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => go("entry", id, b.dataset.e));
   app.querySelectorAll('input[name="of"]').forEach(r => r.onchange = async () => { if(await send({ action:"offer", id, offer:r.value })) go("company", id); });
   if(open){
     document.getElementById("ed").onclick = () => go("editCompany", id);
     document.getElementById("add").onclick = () => go("entry", id);
-    document.getElementById("sub").onclick = () => go("submit", id);
+    if(ended){
+      document.getElementById("sub").onclick = () => go("submit", id);
+      document.getElementById("reopen").onclick = async () => { if(await send({ action:"setEnded", id, ended:false })) go("company", id); };
+    } else {
+      document.getElementById("end").onclick = async () => {
+        if(!confirm("この企業の受験は、すべて終わりましたか？\n（あとで「選考中にもどす」こともできます）")) return;
+        if(await send({ action:"setEnded", id, ended:true })) go("company", id);
+      };
+    }
+  } else if(c.undoable){
+    document.getElementById("undo").onclick = async () => {
+      if(!confirm("提出を取り消しますか？\n「受験終了」の状態にもどるので、メモを直してから、もう一度提出できます。")) return;
+      if(await send({ action:"unsubmit", id })) go("company", id);
+    };
   }
 }
 
@@ -623,6 +648,7 @@ function ivRow(x){ return `<div class="qa"><label><small class="num">質問</sma
 function submit(cid){
   const c = co(cid);
   if(!c) return go("home");
+  if(c.status!=="ended") return go("company", cid);
   const rw = DATA.reward || {};
   const waiting = c.entries.filter(e => e.result==="結果待ち").length;
   const conds = rewardConds(c.entries), allOk = conds.every(x => x.ok);

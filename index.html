@@ -74,7 +74,10 @@ button{font:inherit;color:inherit}
 .me b{font-size:15px;font-weight:700}
 .linkbtn{border:1.5px solid var(--blue);background:transparent;color:var(--blue);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .meload{color:var(--muted);font-size:12px}
-#meText{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mehd{display:grid;gap:2px;min-width:0}
+.mek{font-family:var(--f-num,inherit);font-size:10px;letter-spacing:.22em;color:var(--num,#b4936a)}
+#meText{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#meText b{white-space:nowrap}
 .mebtns{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}
 .mebtns .linkbtn{text-align:center}
 a.linkbtn{text-decoration:none;display:inline-block}
@@ -374,7 +377,7 @@ a.linkbtn{text-decoration:none;display:inline-block}
         </dl>
       </div>
     </header>
-    <div class="me" id="me" hidden><span id="meText"></span><span class="mebtns"><a class="linkbtn memo" href="https://liff.line.me/2012298807-kgJucTwh">選考攻略ノート</a><button class="linkbtn" type="button" id="toMine">予約・来館の記録<span class="n" id="mineN" hidden></span></button></span></div>
+    <div class="me" id="me"><span class="mehd"><small class="mek">MY PAGE</small><span id="meText"><small class="meload">読み込み中…</small></span></span><span class="mebtns"><a class="linkbtn memo" href="https://liff.line.me/2012298807-kgJucTwh">選考攻略ノート</a><button class="linkbtn" type="button" id="toMine">予約・来館の記録<span class="n" id="mineN" hidden></span></button></span></div>
     <div class="notice" id="notice" hidden></div>
     <div class="refask" id="refAsk" hidden></div>
 
@@ -770,8 +773,9 @@ function reveal(root){ (root||document).querySelectorAll(".reveal:not(.in)").for
 
 function renderMe(){
   const n=ME.reservations.length;
-  $("#me").hidden = !ME.registered && !n && !(ME.history||[]).length;
-  $("#meText").replaceChildren(...(ME.registered ? [el("b",{textContent:ME.name}),"さん"] : ["予約があります"]));
+  const has = ME.registered || n || (ME.history||[]).length;
+  $("#toMine").hidden = !has;
+  $("#meText").replaceChildren(...(ME.registered ? [el("b",{textContent:ME.name}),"さん"] : n ? ["予約があります"] : [el("small",{className:"meload",textContent:"はじめての方は、予約するとここに記録が出ます"})]));
   $("#mineN").hidden=!n; $("#mineN").textContent=n;
 }
 
@@ -801,7 +805,6 @@ function loadMe(){
   return (ID_TOKEN ? API.post({action:"me",...who()}) : API.get({action:"me",...who()})).then(m=>{
     if(!m || !m.ok) return;
     ME=m; ME_READY=true;
-    try{ localStorage.setItem("ca.visit.reg", ME.registered?"1":"0"); }catch(e){}
     renderMe(); renderRefAsk(); setTestbar();
     // 相談の回数に上限があり、すでに相談の予約がある人だけ、押せる枠が変わるので出し直す
     if(DATA && DATA.consultLimit && (ME.reservations||[]).some(r=>r.kind==="相談")){ renderDays(); reveal(); }
@@ -1018,8 +1021,6 @@ function renderHistory(){
 }
 // 本人の情報が届く前に押されたら、届くのを待ってから開く
 $("#toMine").onclick=async()=>{ if(!ME_READY){ $("#toMine").disabled=true; await ME_FIRST; $("#toMine").disabled=false; } renderMine(); renderHistory(); show("mine"); };
-// 前に登録が確かめられたスマホなら、帯（選考攻略ノート・予約の記録のボタン）をすぐ出す。名前と件数は届いてから入れる
-try{ if(localStorage.getItem("ca.visit.reg")==="1"){ $("#me").hidden=false; $("#meText").replaceChildren(el("small",{className:"meload",textContent:"読み込み中…"})); } }catch(e){}
 $("#mBack").onclick=()=>show("home");
 $("#cBack").onclick=()=>show("home");
 $("#dHome").onclick=()=>show("home");
@@ -1027,6 +1028,7 @@ $("#dHome").onclick=()=>show("home");
 const FIRST_SLOTS = API.get(WALKIN?{action:"slots",walkin:"1"}:{action:"slots"}).then(showSlots).catch(slotsFail);
 startLine().then(go=>{ if(go) loadMe(); }).catch(()=>{
   LINE_NG=true; meDone();
+  $("#meText").replaceChildren(el("small",{className:"meload",textContent:"LINEで確認できませんでした"})); $("#toMine").hidden=true;
   const n=$("#notice"); n.textContent="LINEでの確認ができませんでした。LINEのトーク画面のメニューから、もう一度開いてください。"; n.hidden=false;
 });
 </script>
