@@ -73,6 +73,15 @@ button{font:inherit;color:inherit}
 .tag{flex:none;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .tag.go{background:var(--few-soft);color:var(--few)}
 .tag.can{background:var(--ok-soft);color:var(--ok)}
+.card .nx{font-size:12px;font-weight:700;color:var(--blue)}
+.next{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:12px;display:grid;gap:8px}
+.next .nxv{margin:0;font-size:16px;font-weight:700}
+.next .nxv small{font-size:12px;color:var(--danger);font-weight:700;margin-left:6px}
+.next .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.next input,.next select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.next .cal{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--blue);color:var(--blue);background:#fff;border-radius:999px;padding:9px;font-weight:700;font-size:14px;cursor:pointer;width:100%}
+.next .btn{margin-top:0;padding:10px;font-size:14px}
+.next .lk{border:none;background:none;color:var(--blue);font-size:12px;font-weight:700;cursor:pointer;padding:0}
 .endbox{display:grid;gap:8px;background:var(--ok-soft);border:1px solid var(--ok-line);border-radius:16px;padding:14px 16px;margin-top:14px;font-size:13px;color:var(--muted)}
 .endbox b{color:var(--ok);font-size:15px}
 .endbox .btn{margin-top:4px}
@@ -271,7 +280,7 @@ function demoApi(){
     me:{ registered:true, name:"見本", grad:"28卒", agreed:true },
     reward:{ on:true, left:8, amount:500 },
     companies:[
-      { id:"c1", name:"北海商事（見本）", job:"総合職", route:"早期選考", industry:"商社", status:"open", entries:[
+      { id:"c1", name:"北海商事（見本）", job:"総合職", route:"早期選考", industry:"商社", status:"open", next:{ date:(()=>{ const t=new Date(); t.setDate(t.getDate()+5); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); })(), time:"14:00", what:"最終選考" }, entries:[
         ent({ id:"e1", phase:"一次選考", kinds:["ES","適性検査"], date:"2026-11-20", result:"通過",
           es:{qs:[{q:"学生時代に力を入れたことを教えてください",len:"400",ans:""},{q:"当社で挑戦したいことは何ですか",len:"300",ans:"地域の生産者と海外の市場をつなぐ仕事に…（見本）"}]},
           test:{type:"玉手箱",how:"WEB（自宅）",memo:"計数の時間が足りない"},
@@ -291,7 +300,7 @@ function demoApi(){
       ]}
     ]
   };
-  const KEY = "ca.selectionnote.demo3";
+  const KEY = "ca.selectionnote.demo4";
   let S; try{ S = JSON.parse(localStorage.getItem(KEY)) || structuredClone(SAMPLE); }catch(e){ S = structuredClone(SAMPLE); }
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
   document.getElementById("reset").onclick = () => { S = structuredClone(SAMPLE); save(); boot(); };
@@ -306,6 +315,7 @@ function demoApi(){
     if(b.action==="deleteCompany"){ S.companies = S.companies.filter(c => c.id!==b.id); save(); return out(); }
     if(b.action==="saveEntry"){ const c=co(b.companyId), e=ent(b.entry); if(!e.id) e.id="e"+Date.now(); if(c.status==="ended" && e.result==="結果待ち") c.status="open"; const i=c.entries.findIndex(x=>x.id===e.id); if(i>=0) c.entries[i]=e; else c.entries.push(e); save(); return out({savedId:e.id}); }
     if(b.action==="deleteEntry"){ const c=co(b.companyId); c.entries=c.entries.filter(x=>x.id!==b.id); save(); return out(); }
+    if(b.action==="setNext"){ const c=co(b.id); c.next = b.date ? { date:b.date, time:b.time||"", what:b.what||"" } : { date:"", time:"", what:"" }; save(); return out(); }
     if(b.action==="offer"){ co(b.id).offer=b.offer; save(); return out(); }
     if(b.action==="setEnded"){ const c=co(b.id); if(b.ended){ if(!c.entries.length) return ng("メモが1つもありません。受けた選考をメモしてから押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。結果を直してから押してください。"); }
       c.status = b.ended ? "ended" : "open"; save(); return out(); }
@@ -323,6 +333,24 @@ const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = d => { if(!d) return ""; const t=new Date(d+"T00:00"); return t.getFullYear()+"/"+(t.getMonth()+1)+"/"+t.getDate()+"（"+"日月火水木金土"[t.getDay()]+"）"; };
 const co = id => DATA.companies.find(c => c.id === id);
+const todayStr = () => { const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); };
+const nextText = n => `${md(n.date).replace(/^\d+\//,"")}${n.time?" "+n.time:""}${n.what?"　"+n.what:""}`;
+/** 学生のGoogleカレンダーの「予定を追加」画面を開くURL（こちらには何も送らない） */
+function calUrl(c){
+  const n = c.next, d = n.date.replace(/-/g,"");
+  let dates;
+  if(n.time){ const [h,m]=n.time.split(":").map(Number); const e=new Date(2000,0,1,h+1,m); const p=x=>String(x).padStart(2,"0");
+    const endDay = h+1>=24 ? (()=>{ const t=new Date(n.date+"T00:00"); t.setDate(t.getDate()+1); return t.getFullYear()+p(t.getMonth()+1)+p(t.getDate()); })() : d;
+    dates = d+"T"+p(h)+p(m)+"00/"+endDay+"T"+p(e.getHours())+p(e.getMinutes())+"00"; }
+  else { const t=new Date(n.date+"T00:00"); t.setDate(t.getDate()+1); const p=x=>String(x).padStart(2,"0"); dates = d+"/"+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate()); }
+  const q = new URLSearchParams({ action:"TEMPLATE", text:`${c.name} ${n.what||"選考"}`, dates, ctz:"Asia/Tokyo",
+    details:"前の選考のメモを見返してから行こう（選考攻略ノート）\nhttps://liff.line.me/"+CONFIG.liffId });
+  return "https://calendar.google.com/calendar/render?"+q.toString().replace(/\+/g,"%20");
+}
+function openOutside(url){
+  try{ if(!DEMO && window.liff && liff.isInClient()) return liff.openWindow({ url, external:true }); }catch(e){}
+  window.open(url, "_blank");
+}
 const resCls = r => r==="通過"||r==="内定" ? "pass" : r==="不通過"||r==="不合格" ? "fail" : r==="結果待ち" ? "wait" : "";
 const canSubmit = c => c.status==="ended";
 const sortE = c => [...c.entries].sort((a,b)=> (a.date||"").localeCompare(b.date||""));
@@ -410,6 +438,7 @@ function home(){
     return `<button class="card" data-c="${esc(c.id)}">
       <span class="top"><b>${esc(c.name)}</b>${tag}</span>
       <span class="sub">${esc(c.job)}｜${esc(c.route)}${resultLine(c)}</span>
+      ${c.status==="open" && c.next && c.next.date && c.next.date>=todayStr() ? `<span class="nx">📅 次：${esc(nextText(c.next))}</span>` : ""}
       <span class="flow">${sortE(c).map(chipOf).join("")}</span>
     </button>`;
   };
@@ -500,6 +529,7 @@ function company(id){
     <div class="upd"><span class="ql">内定の状況が変わったら</span>
       <p class="qh" style="margin:0">承諾・辞退したら、ここで更新してください（提出のあとでも変えられます）</p>
       <div class="pills">${pills("of", OFFER, c.offer)}</div></div>` : ""}
+  ${c.status==="open" ? `<div class="next" id="nx"></div>` : ""}
   <div class="step"><span class="en">MY NOTES</span><h2>選考のメモ</h2></div>
   <div class="tl">${sortE(c).map(e => entView(e, open)).join("") || `<div class="empty">まだメモがありません。選考を受けたら追加しましょう</div>`}</div>
   <p class="msg" id="m" hidden></p>
@@ -512,6 +542,7 @@ function company(id){
     `<p class="qh" style="margin-top:14px;text-align:center">提出済みです。ありがとうございました！</p>
     ${c.undoable ? `<div class="undo"><button class="linkish" id="undo">間違えて提出した場合：提出を取り消す</button></div>` : ""}`}`;
   document.getElementById("bk").onclick = () => go("home");
+  if(c.status==="open") nextBox(c, !(c.next && c.next.date));
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => go("entry", id, b.dataset.e));
   app.querySelectorAll('input[name="of"]').forEach(r => r.onchange = async () => { if(await send({ action:"offer", id, offer:r.value })) go("company", id); });
   if(open){
@@ -532,6 +563,32 @@ function company(id){
       if(await send({ action:"unsubmit", id })) go("company", id);
     };
   }
+}
+
+/* 次の選考の予定（メモ用）＋ Googleカレンダーへ */
+function nextBox(c, editing){
+  const box = document.getElementById("nx"), n = c.next || {};
+  if(!editing){
+    const past = n.date < todayStr();
+    box.innerHTML = `<span class="ql">📅 次の選考</span>
+      <p class="nxv">${esc(nextText(n))}${past?"<small>この日は過ぎました</small>":""}</p>
+      ${past ? "" : `<button class="cal" id="nxc">Googleカレンダーに入れる</button>`}
+      <div class="row" style="justify-content:space-between"><button class="lk" id="nxe">${past?"次の予定を入れる":"日時を変える"}</button><button class="lk" id="nxd" style="color:var(--muted)">消す</button></div>`;
+    if(!past) document.getElementById("nxc").onclick = () => openOutside(calUrl(c));
+    document.getElementById("nxe").onclick = () => nextBox(c, true);
+    document.getElementById("nxd").onclick = async () => { if(await send({ action:"setNext", id:c.id, date:"" })) go("company", c.id); };
+    return;
+  }
+  box.innerHTML = `<span class="ql">📅 次の選考の予定<span class="opt">任意</span></span>
+    <div class="row"><input type="date" id="nd" value="${esc(n.date && n.date>=todayStr() ? n.date : "")}"><input type="time" id="nt" value="${esc(n.time||"")}" step="300">
+      <select id="nw"><option value="">段階</option>${PHASES.map(p => `<option ${p===n.what?"selected":""}>${p}</option>`).join("")}</select></div>
+    <button class="btn sub" id="nxs">保存する</button>
+    <p class="qh" style="margin:0">ノートのメモ用です。予定の管理は、スマホのカレンダーで。保存すると［Googleカレンダーに入れる］が出ます</p>`;
+  document.getElementById("nxs").onclick = async () => {
+    const date = val("nd");
+    if(!date) return showMsg("日付を選んでください");
+    if(await send({ action:"setNext", id:c.id, date, time:val("nt"), what:document.getElementById("nw").value })) go("company", c.id);
+  };
 }
 
 /* ===== 選考1回分のメモ ===== */
