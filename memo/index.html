@@ -130,6 +130,13 @@ button{font:inherit;color:inherit}
 .reflq{background:var(--mark-soft);border-color:#f0dd9a}
 .advq{background:#fdf0e6;border-color:#f3cdb0}
 .lock{margin:0;font-size:12px;font-weight:700;color:#b3591d}
+.past{background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:10px;display:grid;gap:6px}
+.past .ph{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+.past .ph small{font-weight:400;margin-left:8px;font-size:11px}
+.past details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.past summary{cursor:pointer;padding:8px 10px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.past details[open] summary{border-bottom:1px solid var(--line)}
+.past details .ent{border:none;border-radius:0 0 10px 10px}
 .ent .adv{background:#fdf0e6;border-radius:10px;padding:8px 12px;font-size:13px;white-space:pre-wrap;margin-top:6px}
 .ent .adv b{display:block;color:#b3591d;font-size:12px}
 .ent .adv small{font-weight:400}
@@ -303,7 +310,7 @@ function demoApi(){
     if(b.action==="setEnded"){ const c=co(b.id); if(b.ended){ if(!c.entries.length) return ng("メモが1つもありません。受けた選考をメモしてから押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。結果を直してから押してください。"); }
       c.status = b.ended ? "ended" : "open"; save(); return out(); }
     if(b.action==="unsubmit"){ const c=co(b.id); if(c.status!=="sent" || c.undoable===false) return ng("ここでは取り消せません。"); c.status="ended"; save(); return out({ unsubmitted:true }); }
-    if(b.action==="submit"){ const c=co(b.id); if(c.status!=="ended") return ng("先に「この企業の受験が終わった」を押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。");
+    if(b.action==="submit"){ const c=co(b.id); if(c.status!=="ended") return ng("先に「選考が終わった → 提出へ」を押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。");
       const got = !!(b.email && S.reward.on && S.reward.left>0 && rewardConds(c.entries).every(x=>x.ok)); if(got) S.reward.left--;
       Object.assign(c, { status:"sent", undoable:true, industry:b.industry, final:b.final, offer:b.final==="内定"?b.offer:"", advice:b.advice }); save(); return out({ submitted:true, rewarded:got }); }
     return ng("不明な操作です。");
@@ -346,7 +353,7 @@ async function send(body){
   }finally{ sending = false; document.getElementById("busy").hidden = true; }
 }
 
-function go(view, a, b){ ({home, register, company, editCompany, entry, submit, done})[view](a, b); window.scrollTo(0,0); try{ history.replaceState({v:view,a,b}, ""); }catch(e){} }
+function go(view, a, b, c){ ({home, register, company, editCompany, entry, submit, done})[view](a, b, c); window.scrollTo(0,0); try{ history.replaceState({v:view,a,b,c}, ""); }catch(e){} }
 
 /* ===== はじめて（登録と同意） ===== */
 function register(){
@@ -399,7 +406,7 @@ function home(){
   const open = DATA.companies.filter(c => c.status!=="sent");
   const sent = DATA.companies.filter(c => c.status==="sent");
   const card = c => {
-    const tag = c.status==="sent" ? `<span class="tag sent">提出済み</span>` : canSubmit(c) ? `<span class="tag can">受験終了・提出可能</span>` : `<span class="tag go">選考中</span>`;
+    const tag = c.status==="sent" ? `<span class="tag sent">提出済み</span>` : canSubmit(c) ? `<span class="tag can">提出待ち</span>` : `<span class="tag go">選考中</span>`;
     return `<button class="card" data-c="${esc(c.id)}">
       <span class="top"><b>${esc(c.name)}</b>${tag}</span>
       <span class="sub">${esc(c.job)}｜${esc(c.route)}${resultLine(c)}</span>
@@ -422,7 +429,7 @@ function home(){
   <div class="giftnote"><span class="gi" aria-hidden="true">🎁</span><span><b>受験が終わった企業は「提出」できます</b>提出された選考の記録は、氏名を伏せたうえで、後輩たちのための貴重な情報資料「就活体験談（あしあと）」として、館内で閲覧・保管します。</span></div>
 
   <div class="step"><span class="en">COMPANIES</span><h2>受験企業</h2></div>
-  ${ready.length ? `<div class="ready">✓ 受験が終わった企業が${ready.length}社あります。提出して後輩に残しませんか？</div>` : ""}
+  ${ready.length ? `<div class="ready">✓ 提出待ちの企業が${ready.length}社あります。提出して後輩に残しませんか？</div>` : ""}
   <div class="cards">${open.map(card).join("") || `<div class="empty">まだありません。受けている企業を追加しましょう</div>`}</div>
   <button class="btn" id="add">＋ 企業を追加する</button>
   ${sent.length ? `<div class="step"><span class="en">SUBMITTED</span><h2>提出済み企業</h2></div><div class="cards">${sent.map(card).join("")}</div>` : ""}`;
@@ -497,11 +504,11 @@ function company(id){
   <div class="tl">${sortE(c).map(e => entView(e, open)).join("") || `<div class="empty">まだメモがありません。選考を受けたら追加しましょう</div>`}</div>
   <p class="msg" id="m" hidden></p>
   ${open ? `
-    ${ended ? `<div class="endbox"><b>✓ この企業の受験は終わりました</b><span>提出すると、就活体験談（あしあと）として後輩に残せます。</span>
-      <button class="btn" id="sub">提出へ進む</button><button class="linkish" id="reopen">まだ選考が続いていた（選考中にもどす）</button></div>` : ""}
+    ${ended ? `<div class="endbox"><b>提出待ち（まだ提出していません）</b><span>選考が終わった企業です。提出すると、就活体験談（あしあと）として後輩に残せます。</span>
+      <button class="btn" id="sub">提出へ進む</button><button class="linkish" id="reopen">選考中に戻す</button></div>` : ""}
     <button class="btn${ended ? " sub" : ""}" id="add">＋ 選考のメモを追加する</button>
-    ${ended ? "" : `<button class="btn sub" id="end">この企業の受験が終わった</button>
-    <p class="qh" style="margin:6px 0 0;text-align:center">内定・不合格・辞退などで、この企業の選考がすべて終わったら押してください</p>`}` :
+    ${ended ? "" : `<button class="btn sub" id="end">選考が終わった → 提出へ</button>
+    <p class="qh" style="margin:6px 0 0;text-align:center">内定・不合格・辞退などで、この企業の選考がすべて終わったら、ここから提出します</p>`}` :
     `<p class="qh" style="margin-top:14px;text-align:center">提出済みです。ありがとうございました！</p>
     ${c.undoable ? `<div class="undo"><button class="linkish" id="undo">間違えて提出した場合：提出を取り消す</button></div>` : ""}`}`;
   document.getElementById("bk").onclick = () => go("home");
@@ -515,29 +522,33 @@ function company(id){
       document.getElementById("reopen").onclick = async () => { if(await send({ action:"setEnded", id, ended:false })) go("company", id); };
     } else {
       document.getElementById("end").onclick = async () => {
-        if(!confirm("この企業の受験は、すべて終わりましたか？\n（あとで「選考中にもどす」こともできます）")) return;
-        if(await send({ action:"setEnded", id, ended:true })) go("company", id);
+        if(!confirm("この企業の選考は、すべて終わりましたか？\n提出の画面に進みます（あとで「選考中に戻す」こともできます）")) return;
+        if(await send({ action:"setEnded", id, ended:true })) go("submit", id);
       };
     }
   } else if(c.undoable){
     document.getElementById("undo").onclick = async () => {
-      if(!confirm("提出を取り消しますか？\n「受験終了」の状態にもどるので、メモを直してから、もう一度提出できます。")) return;
+      if(!confirm("提出を取り消しますか？\n「提出待ち」にもどるので、メモを直してから、もう一度提出できます。")) return;
       if(await send({ action:"unsubmit", id })) go("company", id);
     };
   }
 }
 
 /* ===== 選考1回分のメモ ===== */
-function entry(cid, eid){
+function entry(cid, eid, from){
   const c = co(cid);
   if(!c) return go("home");
   const e = structuredClone(c.entries.find(x => x.id===eid) || ent({ phase:"", kinds:[], date:"", result:"結果待ち" }));
   if(!e.es.qs.length) e.es.qs = [{q:"",len:"",ans:""}];
   if(!e.iv.qs.length) e.iv.qs = [{q:"",d:""}];
+  const back = () => from==="submit" ? go("submit", cid) : go("company", cid);
+  const before = sortE(c).filter(x => x.id!==eid);
   app.innerHTML = `
-  <button class="back" id="bk">← 選考攻略ノートにもどる</button>
+  <button class="back" id="bk">← ${from==="submit" ? "提出の画面にもどる" : "選考攻略ノートにもどる"}</button>
   <div class="step" style="margin-top:6px"><span class="en">NOTE</span><h2>${eid?"メモを直す":"選考のメモを追加"}</h2></div>
   ${forCo(c)}
+  ${before.length ? `<div class="past"><p class="ph">この企業のこれまでの選考（${before.length}件）<small>タップで中身が見られます</small></p>
+    ${before.map(x => `<details><summary><span class="flow" style="margin:0">${chipOf(x)}</span><small>${md(x.date)}</small></summary>${entView(x, false)}</details>`).join("")}</div>` : ""}
   <div class="form">
     <div class="q"><span class="ql">選考の段階<span class="req">必須</span></span><p class="qh">ESや適性検査だけで合否が出たら「書類選考」。面接・GDは、企業の案内の呼び方（一次・二次…）で。案内に書いていなければ、面接やGDの1回目を「一次選考」に</p><div class="pills">${pills("ph", PHASES, e.phase)}</div></div>
     <div class="q" id="kq"><span class="ql">選考の中身<span class="req">必須</span></span><p class="qh">いくつでも選べます（例：一次選考がESと適性検査なら両方）</p><div class="pills">${pills("kd", KINDS, e.kinds, true)}</div></div>
@@ -618,7 +629,7 @@ function entry(cid, eid){
   });
   refresh();
 
-  document.getElementById("bk").onclick = () => go("company", cid);
+  document.getElementById("bk").onclick = back;
   document.getElementById("aes").onclick = () => document.getElementById("esq").insertAdjacentHTML("beforeend", esRow({q:"",len:"",ans:""}));
   document.getElementById("aiv").onclick = () => document.getElementById("ivq").insertAdjacentHTML("beforeend", ivRow({q:"",d:""}));
   const saveEntry = async () => {
@@ -636,15 +647,16 @@ function entry(cid, eid){
       good:val("r1"), bad:val("r2"), next:val("r3"), adv:val("av") });
     return !!(await send({ action:"saveEntry", companyId:cid, entry:n }));
   };
-  document.getElementById("ok").onclick = async () => { if(await saveEntry()) go("company", cid); };
+  document.getElementById("ok").onclick = async () => { if(await saveEntry()) back(); };
   // 相談ボタン：書きかけが消えないよう、先に保存してから来館予約へ
   document.getElementById("cs").onclick = async ev => { ev.preventDefault(); const to = ev.currentTarget.href; if(await saveEntry()) location.href = to; };
-  if(eid) document.getElementById("del").onclick = async () => { if(confirm("このメモを消しますか？") && await send({ action:"deleteEntry", companyId:cid, id:eid })) go("company", cid); };
+  if(eid) document.getElementById("del").onclick = async () => { if(confirm("このメモを消しますか？") && await send({ action:"deleteEntry", companyId:cid, id:eid })) back(); };
 }
 function esRow(x){ return `<div class="qa"><div class="two"><label><small class="num">設問</small><input type="text" class="a" maxlength="400" placeholder="例：学生時代に力を入れたこと" value="${esc(x.q)}"></label><label><small>字数</small><input type="text" class="b" maxlength="20" placeholder="例：400" value="${esc(x.len)}"></label></div><label><small>自分の回答（書けたらでOK）</small><textarea class="c" style="min-height:56px" placeholder="例：書いた文章をそのまま貼り付けてOK">${esc(x.ans)}</textarea></label></div>`; }
 function ivRow(x){ return `<div class="qa"><label><small class="num">質問</small><input type="text" class="a" maxlength="300" placeholder="例：自己PR" value="${esc(x.q)}"></label><label><small>深掘りされたこと</small><input type="text" class="b" maxlength="1000" placeholder="例：なぜそう思うのか" value="${esc(x.d)}"></label></div>`; }
 
 /* ===== 提出 ===== */
+let SUBDRAFT = {};   // 提出画面からメモを直しに行っても、入れかけの内容が消えないように
 function submit(cid){
   const c = co(cid);
   if(!c) return go("home");
@@ -652,6 +664,7 @@ function submit(cid){
   const rw = DATA.reward || {};
   const waiting = c.entries.filter(e => e.result==="結果待ち").length;
   const conds = rewardConds(c.entries), allOk = conds.every(x => x.ok);
+  const dr = SUBDRAFT.id===cid ? SUBDRAFT : {};
   app.innerHTML = `
   <button class="back" id="bk">← 選考攻略ノートにもどる</button>
   <div class="step" style="margin-top:6px"><span class="en">SUBMIT</span><h2>後輩に残す（提出）</h2></div>
@@ -660,23 +673,23 @@ function submit(cid){
   ${waiting ? `<p class="msg">「結果待ち」のメモが${waiting}件あります。結果を直してから提出してください。</p>` : ""}
   <div class="form">
     <div class="q"><span class="ql">この企業の結果（今の時点で）<span class="req">必須</span></span>
-      <div class="pills">${pills("fn", FINAL)}</div>
-      <div id="ofq" hidden><small>内定の場合：今の状況</small><div class="pills">${pills("of", OFFER)}</div>
+      <div class="pills">${pills("fn", FINAL, dr.fn)}</div>
+      <div id="ofq" ${dr.fn==="内定"?"":"hidden"}><small>内定の場合：今の状況</small><div class="pills">${pills("of", OFFER, dr.of)}</div>
       <p class="qh" style="margin:4px 0 0">あとで承諾・辞退したら、提出したあとでも更新できます</p></div></div>
-    <div class="q"><span class="ql">業界<span class="req">必須</span></span><p class="qh">館内のファイルは業界ごとに並んでいます。いちばん近いものを選んでください</p><div class="pills">${pills("ind", IND8, IND8.includes(c.industry) ? c.industry : "")}</div></div>
-    <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい"></textarea></div>
+    <div class="q"><span class="ql">業界<span class="req">必須</span></span><p class="qh">館内のファイルは業界ごとに並んでいます。いちばん近いものを選んでください</p><div class="pills">${pills("ind", IND8, dr.ind || (IND8.includes(c.industry) ? c.industry : ""))}</div></div>
+    <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい">${esc(dr.adv||"")}</textarea></div>
 
-    <div class="preview"><div class="pt">▼ 就活体験談（あしあと）に載る内容（このまま載ります）</div><div class="tl">${sortE(c).map(e => entView(e, false, false)).join("")}</div></div>
+    <div class="preview"><div class="pt">▼ 就活体験談（あしあと）に載る内容（このまま載ります）</div><div class="tl">${sortE(c).map(e => entView(e, true, false)).join("")}</div></div>
     <div class="chk"><span class="ql">上の内容を読み返してください</span>
       <ul><li>自分の名前・大学名・ゼミ・部活・サークル名・アルバイト先など、あなただとわかる言葉は入っていませんか？</li>
-      <li>入っていたら、いったんもどって、そのメモの「直す」から消してください</li></ul>
+      <li>入っていたら、そのメモの「直す」から消してください（ここから直せます）</li></ul>
       <label class="agree"><input type="checkbox" id="ck"> 読み返しました。このまま載せてよいです</label></div>
 
     ${!rw.on ? "" : rw.left > 0
       ? `<div class="reward"><b>🎁 先着の謝礼があります（今年度 残り${rw.left}件）</b>
           <span>提出1社につき、Amazonギフト券${esc(rw.amount)}円分をメールでお送りします。<br>謝礼は、次の条件を満たしたメモが対象です。</span>
           <ul class="cond">${conds.map(x => `<li class="${x.ok?"ok":"ng"}">${x.ok?"✓":"×"} ${esc(x.label)}</li>`).join("")}</ul>
-          ${allOk ? "" : `<p class="ngnote">×の項目を書き足すと、謝礼の対象になります。メモの「直す」から書き足せます（このまま提出もできますが、謝礼はお送りできません）。</p>`}
+          ${allOk ? "" : `<p class="ngnote">×の項目を書き足すと、謝礼の対象になります。上のメモの「直す」から書き足せます（このまま提出もできますが、謝礼はお送りできません）。</p>`}
           <p class="qh" style="margin:0">※ スタッフが内容を確かめてからお送りします。記入例とくらべて内容がとても少ない場合は、お送りできないことがあります。</p>
           <div class="q" style="padding:10px 12px" ${allOk?"":"hidden"}><label><small>受け取るメールアドレス（いらなければ空欄で）</small><input type="email" id="em" maxlength="120" autocomplete="email" placeholder="例：campus@example.com"></label>
           <p class="qh" style="margin:2px 0 0">このアドレスは謝礼を送るためだけに使い、就活体験談（あしあと）には載りません。送ったあとは消します。</p></div></div>`
@@ -684,7 +697,11 @@ function submit(cid){
   </div>
   <p class="msg" id="m" hidden></p>
   <button class="btn" id="ok" ${waiting?"disabled style='opacity:.4'":""}>提出する</button>`;
-  document.getElementById("bk").onclick = () => go("company", cid);
+  document.getElementById("bk").onclick = () => { SUBDRAFT = {}; go("company", cid); };
+  app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => {
+    SUBDRAFT = { id:cid, fn:pick("fn"), of:pick("of"), ind:pick("ind"), adv:document.getElementById("adv").value };
+    go("entry", cid, b.dataset.e, "submit");
+  });
   app.querySelectorAll('input[name="fn"]').forEach(r => r.onchange = () => document.getElementById("ofq").hidden = pick("fn")!=="内定");
   document.getElementById("ok").onclick = async () => {
     if(waiting) return;
@@ -696,7 +713,7 @@ function submit(cid){
     const em = allOk ? val("em") : "";
     if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return showMsg("メールアドレスの形を確かめてください");
     const r = await send({ action:"submit", id:cid, industry:pick("ind"), final:fn, offer:fn==="内定"?pick("of"):"", advice:val("adv"), checked:true, email:em });
-    if(r) go("done", cid, !!r.rewarded);
+    if(r){ SUBDRAFT = {}; go("done", cid, !!r.rewarded); }
   };
 }
 function done(cid, got){
