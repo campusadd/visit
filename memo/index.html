@@ -581,13 +581,17 @@ function nextBox(c, editing){
   }
   box.innerHTML = `<span class="ql">📅 次の選考の予定<span class="opt">任意</span></span>
     <div class="row"><input type="date" id="nd" value="${esc(n.date && n.date>=todayStr() ? n.date : "")}"><input type="time" id="nt" value="${esc(n.time||"")}" step="300">
-      <select id="nw"><option value="">段階</option>${PHASES.map(p => `<option ${p===n.what?"selected":""}>${p}</option>`).join("")}</select></div>
+      </div>
+    <div class="pills">${pills("nw", PHASES, n.what)}</div>
     <button class="btn sub" id="nxs">保存する</button>
     <p class="qh" style="margin:0">ノートのメモ用です。予定の管理は、スマホのカレンダーで。保存すると［Googleカレンダーに入れる］が出ます</p>`;
   document.getElementById("nxs").onclick = async () => {
     const date = val("nd");
     if(!date) return showMsg("日付を選んでください");
-    if(await send({ action:"setNext", id:c.id, date, time:val("nt"), what:document.getElementById("nw").value })) go("company", c.id);
+    if(await send({ action:"setNext", id:c.id, date, time:val("nt"), what:pick("nw") })){
+      if(!(co(c.id).next||{}).date) return alert("保存できませんでした。ページを開き直して、もう一度お試しください。");
+      go("company", c.id);
+    }
   };
 }
 
