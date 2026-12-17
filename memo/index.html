@@ -532,7 +532,7 @@ function entView(e, editable, mine=true){
     ${(e.good||e.bad||e.next) ? `<div class="refl"><b>自分の振り返り</b>${[e.good&&"◎ "+e.good, e.bad&&"△ "+e.bad, e.next&&"→ "+e.next].filter(Boolean).map(esc).join("\n")}</div>` : ""}
     ${mine && e.staff ? `<div class="staff"><b>💬 Campus Addスタッフより<small>${esc(String(e.staffAt||"").slice(5,10))}</small></b>${esc(e.staff)}</div>` : ""}
     ${mine && e.adv ? `<div class="adv"><b>🔒 Campus Addからのアドバイス</b>${esc(e.adv)}</div>` : ""}
-    ${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）</span>` : `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>`) : ""}
+    ${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）<br>土日祝を除き、1〜2日以内にお返事するようにしています。</span>` : `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>`) : ""}
     ${editable ? `<button class="edit" data-e="${esc(e.id)}">直す</button>` : ""}
   </div>`;
 }
@@ -566,7 +566,7 @@ function company(id){
   if(c.status==="open") nextBox(c, !(c.next && c.next.date));
   markSeen(c);
   app.querySelectorAll("[data-rq]").forEach(b => b.onclick = async () => {
-    if(!confirm("このメモへのコメントを、Campus Addのスタッフにお願いしますか？\nスタッフが書くと、このメモに「Campus Addスタッフより」と出ます（数日かかることがあります）。")) return;
+    if(!confirm("この選考のメモを、Campus Addのスタッフに見てもらいますか？\n土日祝を除き、1〜2日以内にお返事するようにしています。")) return;
     if(await send({ action:"requestComment", id:b.dataset.rq })) go("company", id);
   });
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => go("entry", id, b.dataset.e));
