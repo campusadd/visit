@@ -149,6 +149,13 @@ button{font:inherit;color:inherit}
 .past details .ent{border:none;border-radius:0 0 10px 10px}
 .ent .adv{background:#fdf0e6;border-radius:10px;padding:8px 12px;font-size:13px;white-space:pre-wrap;margin-top:6px}
 .ent .adv b{display:block;color:#b3591d;font-size:12px}
+.staff{background:#e8f0fb;border:1px solid #c9daf1;border-radius:10px;padding:8px 12px;font-size:13px;white-space:pre-wrap;margin-top:6px}
+.staff b{display:block;color:var(--blue);font-size:12px}
+.staff b small{font-weight:400;color:var(--muted);margin-left:6px}
+.form .staff{margin:0 0 2px}
+.ent .rqb{justify-self:start;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
+.ent .rqd{font-size:12px;color:var(--muted)}
+.card .cm{font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:1px 9px;justify-self:start}
 .ent .adv small{font-weight:400}
 .consult{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--surface);border:1.5px solid var(--ok-line);border-radius:14px;padding:12px 14px}
 .consult b{display:block;color:var(--ok);font-size:14px}
@@ -289,7 +296,7 @@ function demoApi(){
         ent({ id:"e2", phase:"選考間面談", kinds:[], date:"2026-11-28", result:"合否なし", memo:"人事と1対1で30分。次の面接の流れと、聞きたいことを聞いてくれた" }),
         ent({ id:"e3", phase:"二次選考", kinds:["個人面接"], date:"2026-12-08", result:"結果待ち", place:"札幌支店",
           iv:{fmt:"対面",minutes:"30分くらい",examiners:"2",students:"",qs:[{q:"自己PR",d:"「なぜそう思うのか」を2回深掘り"},{q:"ガクチカ",d:"チームで意見が割れたときどうしたか"},{q:"志望動機",d:"他の商社ではだめな理由"}],rev:"入社1年目の仕事の流れを聞いた",mood:"穏やか"},
-          good:"最初の1分で結論から話せた", bad:"他社との違いを聞かれて詰まった", next:"最終までに支店の取引先を調べる", adv:"「他社との違い」は、地域での立ち位置 → この銀行の強み → 自分がやりたいこと、の順で話す。最終の前に、支店の取引先を3つ調べて話せるようにする" })
+          good:"最初の1分で結論から話せた", bad:"他社との違いを聞かれて詰まった", next:"最終までに支店の取引先を調べる", staff:"「他社との違い」は、もう一度一緒に整理しよう。最終の前に来館予約を入れてね", staffAt:"2026/12/10 15:30", adv:"「他社との違い」は、地域での立ち位置 → この銀行の強み → 自分がやりたいこと、の順で話す。最終の前に、支店の取引先を3つ調べて話せるようにする" })
       ]},
       { id:"c2", name:"道央システム（見本）", job:"SE職", route:"インターン経由", industry:"ソフトウェア・通信", status:"ended", entries:[
         ent({ id:"e4", phase:"インターン選考", kinds:["ES"], date:"2026-08-01", result:"通過", es:{qs:[{q:"インターンに参加して学びたいこと",len:"200",ans:""}]} }),
@@ -316,6 +323,7 @@ function demoApi(){
     if(b.action==="deleteCompany"){ S.companies = S.companies.filter(c => c.id!==b.id); save(); return out(); }
     if(b.action==="saveEntry"){ const c=co(b.companyId), e=ent(b.entry); if(!e.id) e.id="e"+Date.now(); if(c.status==="ended" && e.result==="結果待ち") c.status="open"; const i=c.entries.findIndex(x=>x.id===e.id); if(i>=0) c.entries[i]=e; else c.entries.push(e); save(); return out({savedId:e.id}); }
     if(b.action==="deleteEntry"){ const c=co(b.companyId); c.entries=c.entries.filter(x=>x.id!==b.id); save(); return out(); }
+    if(b.action==="requestComment"){ S.companies.forEach(c => c.entries.forEach(e => { if(e.id===b.id) e.req = new Date().toISOString().slice(0,16).replace("T"," ").replace(/-/g,"/"); })); save(); return out({ requested:true }); }
     if(b.action==="setNext"){ const c=co(b.id); c.next = b.date ? { date:b.date, time:b.time||"", what:b.what||"" } : { date:"", time:"", what:"" }; save(); return out(); }
     if(b.action==="offer"){ co(b.id).offer=b.offer; save(); return out(); }
     if(b.action==="setEnded"){ const c=co(b.id); if(b.ended){ if(!c.entries.length) return ng("メモが1つもありません。受けた選考をメモしてから押してください。"); if(c.entries.some(e=>e.result==="結果待ち")) return ng("「結果待ち」のメモがあります。結果を直してから押してください。"); }
@@ -357,6 +365,14 @@ const canSubmit = c => c.status==="ended";
 const sortE = c => [...c.entries].sort((a,b)=> (a.date||"").localeCompare(b.date||""));
 const chipOf = e => `<span class="${resCls(e.result)}">${esc(e.phase)}${e.kinds.length?"（"+esc(e.kinds.join("・"))+"）":""}${e.result&&!["結果待ち","合否なし"].includes(e.result)?"："+esc(e.result):""}</span>`;
 const mins = v => /^\d+$/.test(v||"") ? v+"分" : (v||"");
+/** メールアドレス・電話番号らしいもの（あしあとに載せないため） */
+const hasContact = v => { const t = String(v||"").replace(/[０-９＠．－]/g, ch => String.fromCharCode(ch.charCodeAt(0)-0xFEE0)); return /[^\s@"]+@[^\s@"]+\.[^\s@"]+/.test(t) || /(?<!\d)0\d{1,4}[-ー\s]?\d{1,4}[-ー\s]?\d{3,4}(?!\d)/.test(t); };
+/** メモの中の、学生が書いた文字だけを集める（IDや日付は除く） */
+const textOf = o => typeof o==="string" ? o : Array.isArray(o) ? o.map(textOf).join("\n") : o && typeof o==="object" ? Object.values(o).map(textOf).join("\n") : "";
+const SEEN_KEY = "ca.selectionnote.seen";
+const seenMap = () => { try{ return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; }catch(e){ return {}; } };
+const newComment = c => { const m = seenMap(); return (c.entries||[]).some(e => e.staff && e.staffAt && m[e.id] !== e.staffAt); };
+const markSeen = c => { const m = seenMap(); (c.entries||[]).forEach(e => { if(e.staff) m[e.id] = e.staffAt; }); try{ localStorage.setItem(SEEN_KEY, JSON.stringify(m)); }catch(e){} };
 const resultLine = c => c.status==="sent" && c.final ? "｜結果："+esc(c.final)+(c.offer?"（"+esc(c.offer)+"）":"") : "";
 function pills(name, arr, cur, multi){ const on = v => multi ? (cur||[]).includes(v) : v===cur;
   return arr.map(v => `<label><input type="${multi?"checkbox":"radio"}" name="${name}" value="${esc(v)}" ${on(v)?"checked":""}><span>${esc(v)}</span></label>`).join(""); }
@@ -405,6 +421,7 @@ function register(){
       <li>あなたの振り返り用に保存します（スマホを変えても消えません）</li>
       <li>面談のとき、スタッフが一緒に見て相談に使います</li>
       <li>「提出」した企業のメモは、名前を出さずに館内の就活体験談（あしあと）に載せます（提出するまでは載せません）</li>
+      <li>Campus Addのスタッフが、メモにコメントを書くことがあります（あなたにだけ表示され、就活体験談（あしあと）には載りません）</li>
       <li>後輩から話を聞きたいと希望があったときは、あなたの了承を得てからおつなぎすることがあります</li>
     </ol>
   </div>
@@ -438,6 +455,7 @@ function home(){
     const tag = c.status==="sent" ? `<span class="tag sent">提出済み</span>` : canSubmit(c) ? `<span class="tag can">提出待ち</span>` : `<span class="tag go">選考中</span>`;
     return `<button class="card" data-c="${esc(c.id)}">
       <span class="top"><b>${esc(c.name)}</b>${tag}</span>
+      ${c.status!=="sent" && newComment(c) ? `<span class="cm">💬 スタッフからコメントがあります</span>` : ""}
       <span class="sub">${esc(c.job)}｜${esc(c.route)}${resultLine(c)}</span>
       ${c.status==="open" && c.next && c.next.date && c.next.date>=todayStr() ? `<span class="nx">📅 次：${esc(nextText(c.next))}</span>` : ""}
       <span class="flow">${sortE(c).map(chipOf).join("")}</span>
@@ -512,7 +530,9 @@ function entView(e, editable, mine=true){
     ${e.result && e.result!=="合否なし" ? `<div class="flow"><span class="${resCls(e.result)}">${esc(e.result)}</span></div>` : ""}
     ${parts.join("")}
     ${(e.good||e.bad||e.next) ? `<div class="refl"><b>自分の振り返り</b>${[e.good&&"◎ "+e.good, e.bad&&"△ "+e.bad, e.next&&"→ "+e.next].filter(Boolean).map(esc).join("\n")}</div>` : ""}
+    ${mine && e.staff ? `<div class="staff"><b>💬 Campus Addスタッフより<small>${esc(String(e.staffAt||"").slice(5,10))}</small></b>${esc(e.staff)}</div>` : ""}
     ${mine && e.adv ? `<div class="adv"><b>🔒 Campus Addからのアドバイス</b>${esc(e.adv)}</div>` : ""}
+    ${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）</span>` : `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>`) : ""}
     ${editable ? `<button class="edit" data-e="${esc(e.id)}">直す</button>` : ""}
   </div>`;
 }
@@ -544,6 +564,11 @@ function company(id){
     ${c.undoable ? `<div class="undo"><button class="linkish" id="undo">間違えて提出した場合：提出を取り消す</button></div>` : ""}`}`;
   document.getElementById("bk").onclick = () => go("home");
   if(c.status==="open") nextBox(c, !(c.next && c.next.date));
+  markSeen(c);
+  app.querySelectorAll("[data-rq]").forEach(b => b.onclick = async () => {
+    if(!confirm("このメモへのコメントを、Campus Addのスタッフにお願いしますか？\nスタッフが書くと、このメモに「Campus Addスタッフより」と出ます（数日かかることがあります）。")) return;
+    if(await send({ action:"requestComment", id:b.dataset.rq })) go("company", id);
+  });
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => go("entry", id, b.dataset.e));
   app.querySelectorAll('input[name="of"]').forEach(r => r.onchange = async () => { if(await send({ action:"offer", id, offer:r.value })) go("company", id); });
   if(open){
@@ -666,7 +691,8 @@ function entry(cid, eid, from){
 
     <p class="sec">Campus Addからのアドバイス</p>
     <p class="lock">🔒 自分だけが見るメモです。提出しても就活体験談（あしあと）には載りません</p>
-    <div class="q advq"><span class="ql">相談で言われたこと・一緒に決めた対策</span>
+    ${e.staff ? `<div class="staff"><b>💬 Campus Addスタッフより</b>${esc(e.staff)}</div>` : ""}
+    <div class="q advq">
       <textarea id="av" placeholder="例：「他社との違い」は、業界の中での立ち位置 → その会社の強み → 自分がやりたいこと、の順で話す。次までに同業3社を比べた表をつくる">${esc(e.adv)}</textarea></div>
     <a class="consult" id="cs" href="https://liff.line.me/2012298807-2Xv8jHql"><span><b>Campus Addに相談する</b><small>入力した内容を保存してから、来館予約のページを開きます</small></span><i>›</i></a>
   </div>
@@ -740,7 +766,7 @@ function submit(cid){
       <div id="ofq" ${dr.fn==="内定"?"":"hidden"}><small>内定の場合：今の状況</small><div class="pills">${pills("of", OFFER, dr.of)}</div>
       <p class="qh" style="margin:4px 0 0">あとで承諾・辞退したら、提出したあとでも更新できます</p></div></div>
     <div class="q"><span class="ql">業界<span class="req">必須</span></span><p class="qh">館内のファイルは業界ごとに並んでいます。いちばん近いものを選んでください</p><div class="pills">${pills("ind", IND8, dr.ind || (IND8.includes(c.industry) ? c.industry : ""))}</div></div>
-    <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい">${esc(dr.adv ?? c.advice ?? "")}</textarea></div>
+    <div class="q"><span class="ql">後輩へのアドバイス<span class="opt">任意</span></span><p class="qh">事前にやっておくといいこと、知っておくといいこと</p><textarea id="adv" autocomplete="off" placeholder="例：説明会で聞いた話を面接で使うと反応がよかった。説明会のメモは必ず取っておくといい">${esc(dr.adv ?? c.advice ?? "")}</textarea></div>
 
     <div class="preview"><div class="pt">▼ 就活体験談（あしあと）に載る内容（このまま載ります）</div><div class="tl">${sortE(c).map(e => entView(e, true, false)).join("")}</div></div>
     <div class="chk"><span class="ql">上の内容を読み返してください</span>
@@ -772,6 +798,9 @@ function submit(cid){
     if(!fn) return showMsg("この企業の結果を選んでください");
     if(!pick("ind")) return showMsg("業界を選んでください");
     if(fn==="内定" && !pick("of")) return showMsg("内定の今の状況を選んでください");
+    if(hasContact(val("adv"))) return showMsg("「後輩へのアドバイス」にメールアドレスや電話番号が入っています。消してから提出してください");
+    const badE = sortE(c).find(e => hasContact(textOf(Object.assign({}, e, { id:"", date:"", adv:"" }))));
+    if(badE) return showMsg(`「${badE.phase}」のメモにメールアドレスや電話番号が入っています。上のメモの「直す」から消してから提出してください`);
     if(!document.getElementById("ck").checked) return showMsg("読み返しのチェックを入れてください");
     const em = allOk ? val("em") : "";
     if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return showMsg("メールアドレスの形を確かめてください");
