@@ -330,7 +330,7 @@ function demoApi(){
   vt.onclick = () => { S.comment.ok = !S.comment.ok; save(); vtLabel(); boot(); };
   document.getElementById("reset").onclick = () => { S = structuredClone(SAMPLE); save(); vtLabel(); boot(); };
   const co = id => S.companies.find(c => c.id === id);
-  const out = x => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(Object.assign({ ok:true }, S, x||{})))), 200));
+  const out = x => new Promise(r => setTimeout(() => { const o = JSON.parse(JSON.stringify(Object.assign({ ok:true }, S, x||{}))); if(o.comment && !o.comment.ok && o.companies) o.companies.forEach(c => c.entries.forEach(e => { e.staff = ""; e.staffAt = ""; e.req = ""; })); r(o); }, 200));
   const ng = m => new Promise(r => setTimeout(() => r({ ok:false, error:m }), 200));
   return { post: b => {
     if(b.action==="init") return out();
