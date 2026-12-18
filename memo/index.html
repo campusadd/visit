@@ -162,6 +162,8 @@ button{font:inherit;color:inherit}
 .form .staff{margin:0 0 2px}
 .ent .rqb{justify-self:start;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
 .ent .rqd{font-size:12px;color:var(--muted)}
+.cmn{margin:0 0 10px;font-size:12px;color:var(--muted);background:var(--blue-soft);border-radius:10px;padding:8px 12px}
+.cmn a{color:var(--blue);font-weight:700;margin-left:4px}
 .ent .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
 .ent .ft .edit{margin-left:auto;flex:none}
 .card .cm{font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:1px 9px;justify-self:start}
@@ -296,6 +298,7 @@ function demoApi(){
   const SAMPLE = {
     me:{ registered:true, name:"見本", grad:"28卒", agreed:true },
     reward:{ on:true, left:8, amount:500 },
+    comment:{ ok:true, need:2 },
     companies:[
       { id:"c1", name:"北海商事（見本）", job:"総合職", route:"早期選考", industry:"商社", status:"open", next:{ date:(()=>{ const t=new Date(); t.setDate(t.getDate()+5); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); })(), time:"14:00", what:"最終選考" }, entries:[
         ent({ id:"e1", phase:"一次選考", kinds:["ES","適性検査"], date:"2026-11-20", result:"通過",
@@ -399,7 +402,7 @@ async function send(body){
   try{
     const r = await API.post(body);
     if(!r || !r.ok){ showMsg((r && r.error) || "保存できませんでした。通信のよい所で、もう一度お試しください。"); return null; }
-    DATA = { me:r.me, companies:r.companies, reward:r.reward };
+    DATA = { me:r.me, companies:r.companies, reward:r.reward, comment:r.comment };
     return r;
   }catch(e){
     showMsg("保存できませんでした。通信のよい所で、もう一度お試しください。（入力した内容は消えていません）");
@@ -524,6 +527,7 @@ function editCompany(id){
 }
 
 /* ===== メモ1件の表示（企業ページと提出の確認で使う） ===== */
+const canC = () => !DATA.comment || DATA.comment.ok;
 function entView(e, editable, mine=true){
   const row = (k,v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
   const parts = [], one = e.kinds.length===1;
@@ -541,7 +545,7 @@ function entView(e, editable, mine=true){
     ${(e.good||e.bad||e.next) ? `<div class="refl"><b>自分の振り返り</b>${[e.good&&"◎ "+e.good, e.bad&&"△ "+e.bad, e.next&&"→ "+e.next].filter(Boolean).map(esc).join("\n")}</div>` : ""}
     ${mine && e.staff ? `<div class="staff"><b>💬 Campus Addスタッフより<small>${esc(String(e.staffAt||"").slice(5,10))}</small></b>${esc(e.staff)}</div>` : ""}
     ${mine && e.adv ? `<div class="adv"><b>🔒 Campus Addからのアドバイス</b>${esc(e.adv)}</div>` : ""}
-    ${editable ? `<div class="ft">` : ""}${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）<br>土日祝を除き、1〜2日以内にお返事するようにしています。</span>` : `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>`) : ""}
+    ${editable ? `<div class="ft">` : ""}${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）<br>土日祝を除き、1〜2日以内にお返事するようにしています。</span>` : canC() ? `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>` : "") : ""}
 ${editable ? `<button class="edit" data-e="${esc(e.id)}">直す</button></div>` : ""}
   </div>`;
 }
@@ -561,6 +565,7 @@ function company(id){
       <div class="pills">${pills("of", OFFER, c.offer)}</div></div>` : ""}
   ${c.status==="open" ? `<div class="next" id="nx"></div>` : ""}
   <div class="step"><span class="en">MY NOTES</span><h2>選考のメモ</h2></div>
+  ${open && !canC() ? `<p class="cmn">💬 スタッフにメモへのコメントをお願いできるのは、Campus Addに${esc(DATA.comment.need)}回以上来館した学生です。<a href="https://liff.line.me/2012298807-2Xv8jHql">来館予約はこちら</a></p>` : ""}
   <div class="tl">${sortE(c).map(e => entView(e, open)).join("") || `<div class="empty">まだメモがありません。選考を受けたら追加しましょう</div>`}</div>
   <p class="msg" id="m" hidden></p>
   ${open ? `
@@ -832,7 +837,7 @@ async function boot(){
     if(!(await startLine())) return;            // LINEのログイン画面へ移動中
     const r = await API.post({ action:"init" });
     if(!r || !r.ok) throw new Error((r && r.error) || "読み込めませんでした");
-    DATA = { me:r.me, companies:r.companies, reward:r.reward };
+    DATA = { me:r.me, companies:r.companies, reward:r.reward, comment:r.comment };
     go("home");
   }catch(e){
     app.innerHTML = `<div class="empty" style="margin-top:20px">読み込めませんでした。<br>${esc(e.message||"")}<br><br><button class="btn" onclick="location.reload()">もう一度読み込む</button></div>`;
