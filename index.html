@@ -579,12 +579,32 @@ function demoApi(){
     if(d.getUTCMonth()!==start.getUTCMonth() && d.getUTCDate()>=20 && !days.some(x=>x.info)) dd.info="🎄クリスマスのお菓子あり"; // 来月の20日以降の最初の日は「お知らせ」の例
   }
   times.push("17:00");
+  let deadline="15:00";
+  // 本物の開館日（管理表の開館日シート）を読めたら、それを使う。読めないときは上の仮の日程のまま（予約は登録しない）
+  const REAL = CONFIG.apiUrl ? fetch(CONFIG.apiUrl+"?"+new URLSearchParams(WALKIN?{action:"slots",walkin:"1"}:{action:"slots"}),{cache:"no-store"}).then(r=>r.json()).then(r=>{
+    if(!r || !r.ok || !r.days || !r.days.length) return;
+    days.length=0; days.push(...r.days);
+    if(r.times && r.times.length){ times.length=0; times.push(...r.times); }
+    if(r.deadline) deadline=r.deadline;
+  }).catch(()=>{}) : Promise.resolve();
+  // 2回目の学生のお試し：前回の担当（亀田）が「不在」「ほかの予約で埋まり」の時間の例（予約するときの注意の表示を見せる用）
+  const busyMap=()=>{
+    const m={}; if(!user) return m; let filled=false;
+    days.forEach(d=>(d.consult||[]).forEach(s=>{
+      if(s.left<1) return;
+      const k=d.date+" "+s.time;
+      if(s.staff && !/亀田/.test(s.staff)) m[k]="不在";
+      else if(!filled && s.time==="14:00"){ m[k]="埋まり"; filled=true; }
+    }));
+    return m;
+  };
   const ok=x=>new Promise(r=>setTimeout(()=>r(x),250));
   return {
-    get: q => q.action==="me" ? ok({ok:true,registered:!!user,name:user?user.name:"",reservations:rsv.filter(r=>r.active),history:user?[{date:"2026/10/19",time:"13:00",kind:"相談",topic1:"面接練習",topic2:"ES作成"},{date:"2026/10/12",time:"14:30",kind:"相談",topic1:"ES作成",topic2:"面接練習"},{date:"2026/10/05",time:"15:00",kind:"場所利用"}]:[],visits:user?3:0,lastStaff:user?"亀田":"",reflect:user&&!reflected?[{id:"demo",date:days[0].date,time:"13:00",topic1:"ES作成",topic2:"面接練習"}]:[]}) : ok({ok:true,days,times,deadline:"15:00",demo:true}),
+    get: q => REAL.then(()=> q.action==="me" ? ok({ok:true,registered:!!user,name:user?user.name:"",reservations:rsv.filter(r=>r.active),history:user?[{date:"2026/10/19",time:"13:00",kind:"相談",topic1:"面接練習",topic2:"ES作成"},{date:"2026/10/12",time:"14:30",kind:"相談",topic1:"ES作成",topic2:"面接練習"},{date:"2026/10/05",time:"15:00",kind:"場所利用"}]:[],visits:user?3:0,lastStaff:user?"亀田":"",staffBusy:busyMap(),reflect:user&&!reflected&&days[0]?[{id:"demo",date:days[0].date,time:"13:00",topic1:"ES作成",topic2:"面接練習"}]:[]}) : ok({ok:true,days,times,deadline,demo:true})),
     post: b => {
       if(b.action==="reflect"){ reflected=true; return ok({ok:true}); }
-      if(b.action==="staff") return ok({ok:true,last:user?"亀田":"",busy:""});
+      if(b.action==="staff") return ok({ok:true,last:user?"亀田":"",busy:busyMap()[b.date+" "+b.time]||""});
+      if(b.action==="reserve" && b.kind==="相談" && user && b.anyStaff!==true){ const bz=busyMap()[b.date+" "+b.time]; if(bz) return ok({ok:false,staffBusy:true,error:bz==="不在"?"前回の担当（亀田）は、この時間は不在です。":"前回の担当（亀田）は、この時間はほかの予約で埋まっています。"}); }
       if(b.action==="cancel"){ const r=rsv.find(x=>x.id===b.id); if(r){ r.active=false; const d=days.find(x=>x.date===r.date); if(r.kind==="相談") d.consult.find(s=>s.time===r.time).left++; else d.place.left++; } return ok({ok:true}); }
       const d=days.find(x=>x.date===b.date); if(!d) return ok({ok:false,error:"この日は予約を受け付けていません。"});
       if(rsv.some(r=>r.active && r.date===b.date)) return ok({ok:false,error:"この日はすでに予約があります。時間を変えたいときは、いまの予約をキャンセルしてから予約し直してください。"});
@@ -785,7 +805,7 @@ let ME_READY=false, LINE_NG=false, meDone; const ME_FIRST=new Promise(r=>meDone=
 function setTestbar(){
   if(!DATA) return;
   const tb=$("#testbar");
-  if(DATA.demo){ tb.textContent="お試しモード：仮のデータで動いています。予約しても実際には登録されません。"; tb.hidden=false; }
+  if(DATA.demo){ tb.textContent="お試しモード：開館日は本物ですが、予約しても実際には登録されません。"; tb.hidden=false; }
   else if(WALKIN){ tb.textContent="当日受付：今日の時間も予約できます"; tb.hidden=false; }
   else if(DATA.test){ tb.textContent=ID_TOKEN?"テスト版：LINEのアカウントで本人を確認しています（スタッフの試し用）":"テスト版：この端末を1人の利用者として扱っています"; tb.hidden=false; }
 }
