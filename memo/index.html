@@ -161,6 +161,8 @@ button{font:inherit;color:inherit}
 .staff b small{font-weight:400;color:var(--muted);margin-left:6px}
 .form .staff{margin:0 0 2px}
 .ent .rqb{justify-self:start;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
+.ent .rqb.lk{border:1px dashed #b9b2a5;background:var(--soft);color:var(--muted);border-radius:12px;text-align:left;line-height:1.5}
+.ent .rqb.lk small{display:block;font-size:11px;font-weight:700;color:var(--mark-ink)}
 .ent .rqd{font-size:12px;color:var(--muted)}
 .cmn{margin:0 0 10px;font-size:12px;color:var(--muted);background:var(--blue-soft);border-radius:10px;padding:8px 12px}
 .cmn a{color:var(--blue);font-weight:700;margin-left:4px}
@@ -551,7 +553,7 @@ function entView(e, editable, mine=true){
     ${(e.good||e.bad||e.next) ? `<div class="refl"><b>自分の振り返り</b>${[e.good&&"◎ "+e.good, e.bad&&"△ "+e.bad, e.next&&"→ "+e.next].filter(Boolean).map(esc).join("\n")}</div>` : ""}
     ${mine && e.staff ? `<div class="staff"><b>💬 Campus Addスタッフより<small>${esc(String(e.staffAt||"").slice(5,10))}</small></b>${esc(e.staff)}</div>` : ""}
     ${mine && e.adv ? `<div class="adv"><b>🔒 Campus Addからのアドバイス</b>${esc(e.adv)}</div>` : ""}
-    ${editable ? `<div class="ft">` : ""}${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）<br>土日祝を除き、1〜2日以内にお返事するようにしています。</span>` : canC() ? `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>` : "") : ""}
+    ${editable ? `<div class="ft">` : ""}${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）<br>土日祝を除き、1〜2日以内にお返事するようにしています。</span>` : canC() ? `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>` : `<button class="rqb lk" data-lk="1">🔒 スタッフにコメントをお願いする<small>Campus Addに${esc((DATA.comment||{}).need||2)}回以上来館すると使えます</small></button>`) : ""}
 ${editable ? `<button class="edit" data-e="${esc(e.id)}">直す</button></div>` : ""}
   </div>`;
 }
@@ -571,7 +573,6 @@ function company(id){
       <div class="pills">${pills("of", OFFER, c.offer)}</div></div>` : ""}
   ${c.status==="open" ? `<div class="next" id="nx"></div>` : ""}
   <div class="step"><span class="en">MY NOTES</span><h2>選考のメモ</h2></div>
-  ${open && !canC() ? `<p class="cmn">💬 スタッフにメモへのコメントをお願いできるのは、Campus Addに${esc(DATA.comment.need)}回以上来館した学生です。<a href="https://liff.line.me/2012298807-2Xv8jHql">来館予約はこちら</a></p>` : ""}
   <div class="tl">${sortE(c).map(e => entView(e, open)).join("") || `<div class="empty">まだメモがありません。選考を受けたら追加しましょう</div>`}</div>
   <p class="msg" id="m" hidden></p>
   ${open ? `
@@ -585,6 +586,9 @@ function company(id){
   document.getElementById("bk").onclick = () => go("home");
   if(c.status==="open") nextBox(c, !(c.next && c.next.date));
   markSeen(c);
+  app.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => {
+    if(confirm(`スタッフにメモへのコメントをお願いできるのは、Campus Addに${(DATA.comment||{}).need||2}回以上来館した学生です。\n来館予約のページを開きますか？`)) location.href = "https://liff.line.me/2012298807-2Xv8jHql";
+  });
   app.querySelectorAll("[data-rq]").forEach(b => b.onclick = async () => {
     if(!confirm("この選考のメモを、Campus Addのスタッフに見てもらいますか？\n土日祝を除き、1〜2日以内にお返事するようにしています。")) return;
     if(await send({ action:"requestComment", id:b.dataset.rq })) go("company", id);
