@@ -218,7 +218,7 @@ footer nav a{color:var(--blue);font-weight:700;font-size:12px}
 </head>
 <body>
 <div class="wrap">
-  <div class="demo" id="demobar" hidden>見本です（入力はこの端末の中だけ・どこにも送りません）　<button type="button" id="reset">見本データに戻す</button></div>
+  <div class="demo" id="demobar" hidden>見本です（入力はこの端末の中だけ・どこにも送りません）　<button type="button" id="reset">見本データに戻す</button><br><button type="button" id="vt"></button></div>
   <div class="bar"><span class="brand"><img src="campus-add-logo.png" alt="Campus Add" width="300" height="98"></span><span class="label">STRATEGY NOTE</span></div>
   <main id="app"><p class="loading">読み込んでいます…</p></main>
   <footer><nav><a href="https://liff.line.me/2012298807-2Xv8jHql">来館予約</a><a href="https://liff.line.me/2012298807-AJLjQIk8">講座・イベント</a><a href="https://www.campus-add.com/" target="_blank" rel="noopener">WEBサイト</a></nav>© 2026 Campus Add</footer>
@@ -323,7 +323,12 @@ function demoApi(){
   const KEY = "ca.selectionnote.demo4";
   let S; try{ S = JSON.parse(localStorage.getItem(KEY)) || structuredClone(SAMPLE); }catch(e){ S = structuredClone(SAMPLE); }
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
-  document.getElementById("reset").onclick = () => { S = structuredClone(SAMPLE); save(); boot(); };
+  if(!S.comment) S.comment = { ok:true, need:2 };
+  const vt = document.getElementById("vt");
+  const vtLabel = () => { vt.textContent = S.comment.ok ? "来館2回未満の学生の見え方に切り替え" : "来館2回以上の学生の見え方にもどす"; };
+  vtLabel();
+  vt.onclick = () => { S.comment.ok = !S.comment.ok; save(); vtLabel(); boot(); };
+  document.getElementById("reset").onclick = () => { S = structuredClone(SAMPLE); save(); vtLabel(); boot(); };
   const co = id => S.companies.find(c => c.id === id);
   const out = x => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(Object.assign({ ok:true }, S, x||{})))), 200));
   const ng = m => new Promise(r => setTimeout(() => r({ ok:false, error:m }), 200));
@@ -335,6 +340,7 @@ function demoApi(){
     if(b.action==="deleteCompany"){ S.companies = S.companies.filter(c => c.id!==b.id); save(); return out(); }
     if(b.action==="saveEntry"){ const c=co(b.companyId), e=ent(b.entry); if(!e.id) e.id="e"+Date.now(); if(c.status==="ended" && e.result==="結果待ち") c.status="open"; const i=c.entries.findIndex(x=>x.id===e.id); if(i>=0) c.entries[i]=e; else c.entries.push(e); save(); return out({savedId:e.id}); }
     if(b.action==="deleteEntry"){ const c=co(b.companyId); c.entries=c.entries.filter(x=>x.id!==b.id); save(); return out(); }
+    if(b.action==="requestComment" && !S.comment.ok) return ng("スタッフのコメントは、Campus Addに2回以上来館した学生が使えます。");
     if(b.action==="requestComment"){ S.companies.forEach(c => c.entries.forEach(e => { if(e.id===b.id) e.req = new Date().toISOString().slice(0,16).replace("T"," ").replace(/-/g,"/"); })); save(); return out({ requested:true }); }
     if(b.action==="setNext"){ const c=co(b.id); c.next = b.date ? { date:b.date, time:b.time||"", what:b.what||"" } : { date:"", time:"", what:"" }; save(); return out(); }
     if(b.action==="offer"){ co(b.id).offer=b.offer; save(); return out(); }
