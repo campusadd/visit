@@ -173,7 +173,7 @@ button{font:inherit;color:inherit}
 @media (max-width:350px){.cover h1{font-size:21px}}
 .cover .stamp small{font-family:var(--f-num);font-size:9.5px;letter-spacing:.02em;white-space:nowrap}
 .kp{word-break:keep-all;overflow-wrap:anywhere}
-.giftnote{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;margin-top:12px;background:var(--surface);border:1.5px dashed var(--star);border-radius:16px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.giftnote{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;margin-top:28px;background:var(--surface);border:1.5px dashed var(--star);border-radius:16px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.7}
 .giftnote .gi{font-size:22px;line-height:1.2}
 .giftnote b{display:block;color:var(--mark-ink);font-size:13.5px}
 .reward{background:var(--surface);border:1.5px dashed var(--star);border-radius:16px;padding:12px 16px;font-size:13px;display:grid;gap:8px}
@@ -483,13 +483,13 @@ function home(){
       <div><span class="ic">🎯</span><b>次の選考で<br>活かす</b></div>
     </div>
   </section>
-  <div class="giftnote"><span class="gi" aria-hidden="true">🎁</span><span><b>受験が終わった企業は「提出」できます</b>提出された選考の記録は、氏名を伏せたうえで、後輩たちのための貴重な情報資料「就活体験談（あしあと）」として、館内で閲覧・保管します。</span></div>
 
   <div class="step"><span class="en">COMPANIES</span><h2>受験企業</h2></div>
   ${ready.length ? `<div class="ready">✓ 提出待ちの企業が${ready.length}社あります。提出して後輩に残しませんか？</div>` : ""}
   <div class="cards">${open.map(card).join("") || `<div class="empty">まだありません。受けている企業を追加しましょう</div>`}</div>
   <button class="btn" id="add">＋ 企業を追加する</button>
-  ${sent.length ? `<div class="step"><span class="en">SUBMITTED</span><h2>提出済み企業</h2></div><div class="cards">${sent.map(card).join("")}</div>` : ""}`;
+  ${sent.length ? `<div class="step"><span class="en">SUBMITTED</span><h2>提出済み企業</h2></div><div class="cards">${sent.map(card).join("")}</div>` : ""}
+<div class="giftnote"><span class="gi" aria-hidden="true">🎁</span><span><b>受験が終わった企業は「提出」できます</b>提出された選考の記録は、氏名を伏せたうえで、後輩たちのための貴重な情報資料「就活体験談（あしあと）」として、館内で閲覧・保管します。</span></div>`;
   fitLine(app.querySelector(".cover .catch"));
   app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => go("company", b.dataset.c));
   document.getElementById("add").onclick = () => go("editCompany");
