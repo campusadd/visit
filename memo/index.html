@@ -229,7 +229,7 @@ const CONFIG = Object.assign({ apiUrl:"", liffId:"" }, window.MEMO_CONFIG || {})
 const DEMO = /[?&]demo=1(?!\d)/.test(location.search) || !CONFIG.apiUrl;
 
 /* ===== 選択肢（管理表のプログラムと同じ） ===== */
-const PHASES = ["説明会","インターン選考","インターン参加","書類選考","一次選考","二次選考","三次選考","四次選考","最終選考","選考間面談","その他"];
+const PHASES = ["説明会","説明会＋選考","インターン選考","インターン参加","書類選考","一次選考","二次選考","三次選考","四次選考","最終選考","選考間面談","その他"];
 const KINDS  = ["ES","適性検査","筆記・作文","個人面接","集団面接","録画面接","GD","課題・プレゼン","その他"];
 const NOKIND = ["説明会","インターン参加","選考間面談","その他"];
 const RESULTS = ["結果待ち","通過","不通過","辞退","合否なし"];
@@ -371,7 +371,7 @@ function openOutside(url){
 }
 const resCls = r => r==="通過"||r==="内定" ? "pass" : r==="不通過"||r==="不合格" ? "fail" : r==="結果待ち" ? "wait" : "";
 const canSubmit = c => c.status==="ended";
-const sortE = c => [...c.entries].sort((a,b)=> (a.date||"").localeCompare(b.date||""));
+const sortE = c => [...c.entries].sort((a,b)=> (a.date||"").localeCompare(b.date||"") || PHASES.indexOf(a.phase) - PHASES.indexOf(b.phase));
 const chipOf = e => `<span class="${resCls(e.result)}">${esc(e.phase)}${e.kinds.length?"（"+esc(e.kinds.join("・"))+"）":""}${e.result&&!["結果待ち","合否なし"].includes(e.result)?"："+esc(e.result):""}</span>`;
 const mins = v => /^\d+$/.test(v||"") ? v+"分" : (v||"");
 /** メールアドレス・電話番号らしいもの（あしあとに載せないため） */
@@ -647,7 +647,7 @@ function entry(cid, eid, from){
   ${before.length ? `<div class="past"><p class="ph">この企業のこれまでの選考（${before.length}件）<small>タップで中身が見られます</small></p>
     ${before.map(x => `<details><summary><span class="flow" style="margin:0">${chipOf(x)}</span><small>${md(x.date)}</small></summary>${entView(x, false)}</details>`).join("")}</div>` : ""}
   <div class="form">
-    <div class="q"><span class="ql">選考の段階<span class="req">必須</span></span><p class="qh">ESや適性検査だけで合否が出たら「書類選考」。面接・GDは、企業の案内の呼び方（一次・二次…）で。案内に書いていなければ、面接やGDの1回目を「一次選考」に</p><div class="pills">${pills("ph", PHASES, e.phase)}</div></div>
+    <div class="q"><span class="ql">選考の段階<span class="req">必須</span></span><p class="qh">説明会の日にそのまま適性検査や面接があったら「説明会＋選考」。ESや適性検査だけで合否が出たら「書類選考」。面接・GDは、企業の案内の呼び方（一次・二次…）で。案内に書いていなければ、面接やGDの1回目を「一次選考」に</p><div class="pills">${pills("ph", PHASES, e.phase)}</div></div>
     <div class="q" id="kq"><span class="ql">選考の中身<span class="req">必須</span></span><p class="qh">いくつでも選べます（例：一次選考がESと適性検査なら両方）</p><div class="pills">${pills("kd", KINDS, e.kinds, true)}</div></div>
     <div class="q"><div class="row2">
       <label><small>日付（受けた日・ESは出した日）</small><input type="date" id="dt" value="${esc(e.date)}"></label>
