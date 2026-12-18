@@ -98,11 +98,18 @@ button{font:inherit;color:inherit}
 .co .x{font-size:12px;color:var(--muted)}
 .tl{display:grid;gap:10px;margin-top:6px}
 .ent{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;gap:6px}
-.ent .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.ent .h b{font-size:16px}
+.ent .h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ent .h .t{display:grid;gap:3px;min-width:0}
+.ent .h .dt{font-size:12px;color:var(--muted);letter-spacing:.03em}
+.ent .h .tt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ent .h b{font-size:17px}
+.ent .h i{font-style:normal;font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.ent .h .flow{margin:0;flex:none}
+.ent .h .flow span{font-size:12px;font-weight:700;padding:4px 14px}
 .ent .h b small{font-size:13px;color:var(--blue);margin-left:6px}
 .ent .h > small{color:var(--muted);font-size:12px}
-.ent h4{margin:4px 0 0;font-size:12px;color:var(--blue);letter-spacing:.08em}
+.ent h4{margin:6px 0 0;font-size:12px;color:var(--blue);letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.ent h4::after{content:"";flex:1;border-top:1px dashed var(--line)}
 .ent dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
 .ent dt{color:var(--muted)}
 .ent dd{margin:0;white-space:pre-wrap}
@@ -155,6 +162,8 @@ button{font:inherit;color:inherit}
 .form .staff{margin:0 0 2px}
 .ent .rqb{justify-self:start;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
 .ent .rqd{font-size:12px;color:var(--muted)}
+.ent .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.ent .ft .edit{margin-left:auto;flex:none}
 .card .cm{font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:1px 9px;justify-self:start}
 .ent .adv small{font-weight:400}
 .consult{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--surface);border:1.5px solid var(--ok-line);border-radius:14px;padding:12px 14px}
@@ -517,8 +526,8 @@ function editCompany(id){
 /* ===== メモ1件の表示（企業ページと提出の確認で使う） ===== */
 function entView(e, editable, mine=true){
   const row = (k,v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
-  const parts = [];
-  if(e.kinds.includes("ES") && e.es.qs.length) parts.push(`<h4>ES</h4><dl>${e.es.qs.map((x,i)=>`<dt>設問${i+1}</dt><dd>${esc(x.q)}${x.len?"（"+esc(x.len)+"字）":""}${x.ans?"\n→ "+esc(x.ans):""}</dd>`).join("")}</dl>`);
+  const parts = [], one = e.kinds.length===1;
+  if(e.kinds.includes("ES") && e.es.qs.length) parts.push(`${one?"":"<h4>ES</h4>"}<dl>${e.es.qs.map((x,i)=>`<dt>設問${i+1}</dt><dd>${esc(x.q)}${x.len?"（"+esc(x.len)+"字）":""}${x.ans?"\n→ "+esc(x.ans):""}</dd>`).join("")}</dl>`);
   if(e.kinds.includes("適性検査")) parts.push(`<h4>適性検査</h4><dl>${row("種類",e.test.type)}${row("受け方",e.test.how)}${row("感想",e.test.memo)}</dl>`);
   if(e.kinds.some(isIV)) parts.push(`<h4>面接</h4><dl>${row("形式",e.iv.fmt)}${row("時間",mins(e.iv.minutes))}${row("面接官",e.iv.examiners&&e.iv.examiners+"人")}${row("学生",e.iv.students&&e.iv.students+"人")}${row("雰囲気",e.iv.mood)}${e.iv.qs.filter(x=>x.q).map((x,i)=>`<dt>質問${i+1}</dt><dd>${esc(x.q)}${x.d?"\n→ "+esc(x.d):""}</dd>`).join("")}${row("逆質問",e.iv.rev)}</dl>`);
   if(e.kinds.includes("GD")) parts.push(`<h4>GD</h4><dl>${row("お題",e.gd.theme)}${row("人数",e.gd.people&&e.gd.people+"人")}${row("時間",mins(e.gd.minutes))}${row("自分の役割",e.gd.role)}${row("様子",e.gd.memo)}</dl>`);
@@ -526,14 +535,14 @@ function entView(e, editable, mine=true){
   if(e.memo) parts.push(`<dl>${row("内容",e.memo)}</dl>`);
   if(e.place) parts.push(`<dl>${row("場所",e.place)}</dl>`);
   return `<div class="ent">
-    <div class="h"><b>${esc(e.phase)}<small>${esc(e.kinds.join("・"))}</small></b><small>${md(e.date)}</small></div>
-    ${e.result && e.result!=="合否なし" ? `<div class="flow"><span class="${resCls(e.result)}">${esc(e.result)}</span></div>` : ""}
+    <div class="h"><div class="t"><span class="dt">${md(e.date)}</span><span class="tt"><b>${esc(e.phase)}</b>${e.kinds.map(k=>`<i>${esc(k)}</i>`).join("")}</span></div>
+      ${e.result && e.result!=="合否なし" ? `<span class="flow"><span class="${resCls(e.result)}">${esc(e.result)}</span></span>` : ""}</div>
     ${parts.join("")}
     ${(e.good||e.bad||e.next) ? `<div class="refl"><b>自分の振り返り</b>${[e.good&&"◎ "+e.good, e.bad&&"△ "+e.bad, e.next&&"→ "+e.next].filter(Boolean).map(esc).join("\n")}</div>` : ""}
     ${mine && e.staff ? `<div class="staff"><b>💬 Campus Addスタッフより<small>${esc(String(e.staffAt||"").slice(5,10))}</small></b>${esc(e.staff)}</div>` : ""}
     ${mine && e.adv ? `<div class="adv"><b>🔒 Campus Addからのアドバイス</b>${esc(e.adv)}</div>` : ""}
-    ${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）<br>土日祝を除き、1〜2日以内にお返事するようにしています。</span>` : `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>`) : ""}
-    ${editable ? `<button class="edit" data-e="${esc(e.id)}">直す</button>` : ""}
+    ${editable ? `<div class="ft">` : ""}${editable && mine ? (e.req && !(e.staffAt && e.staffAt >= e.req) ? `<span class="rqd">🙋 スタッフにコメントをお願いしました（${esc(String(e.req).slice(5,10))}）<br>土日祝を除き、1〜2日以内にお返事するようにしています。</span>` : `<button class="rqb" data-rq="${esc(e.id)}">💬 スタッフにコメントをお願いする</button>`) : ""}
+${editable ? `<button class="edit" data-e="${esc(e.id)}">直す</button></div>` : ""}
   </div>`;
 }
 
