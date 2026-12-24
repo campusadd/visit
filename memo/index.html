@@ -418,7 +418,31 @@ async function send(body){
   }finally{ sending = false; document.getElementById("busy").hidden = true; }
 }
 
-function go(view, a, b, c){ ({home, register, company, editCompany, entry, submit, done})[view](a, b, c); window.scrollTo(0,0); try{ history.replaceState({v:view,a,b,c}, ""); }catch(e){} }
+// スマホの戻るボタン：トップ以外の画面を開いたら「戻る履歴」を1つだけ積む。戻るを押すと、いま出ている画面のひとつ上の画面を出す
+let NAV_PUSHED = false, NAV_POP = false, NAV_SKIP = false, CUR = { v:"home" };
+const parentOf = st => st.v==="company" || st.v==="done" ? ["home"]
+  : st.v==="editCompany" ? (st.a ? ["company", st.a] : ["home"])
+  : st.v==="entry" ? (st.c==="submit" ? ["submit", st.a] : ["company", st.a])
+  : st.v==="submit" ? ["company", st.a] : null;
+const pushNav = () => { try{ history.pushState({ ca:1 }, "", location.href); NAV_PUSHED = true; }catch(e){} };
+function go(view, a, b, c){
+  ({home, register, company, editCompany, entry, submit, done})[view](a, b, c); window.scrollTo(0,0);
+  CUR = { v:view, a, b, c };
+  if(NAV_POP) return;
+  if(parentOf(CUR)){ if(!NAV_PUSHED) pushNav(); }
+  else if(NAV_PUSHED){ NAV_SKIP = true; NAV_PUSHED = false; history.back(); }   // トップに着いたら、積んだ履歴を片づける
+}
+// ページの中の「もどる」ボタン：履歴を積んでいたら、スマホの戻ると同じ動きにする（履歴がたまらないように）
+function navBack(fallback){ if(NAV_PUSHED) history.back(); else fallback(); }
+window.addEventListener("popstate", () => {
+  if(NAV_SKIP){ NAV_SKIP = false; return; }
+  NAV_PUSHED = false;
+  const p = parentOf(CUR);
+  if(!p) return;
+  if(CUR.v==="submit") SUBDRAFT = {};
+  NAV_POP = true; try{ go(...p); } finally{ NAV_POP = false; }
+  if(parentOf(CUR)) pushNav();   // ひとつ上の画面からも、もう一度戻れるように
+});
 
 /* ===== はじめて（登録と同意） ===== */
 function register(){
@@ -521,7 +545,7 @@ function editCompany(id){
   <p class="msg" id="m" hidden></p>
   <button class="btn" id="ok">${id?"保存する":"追加する"}</button>
   ${id ? `<button class="btn sub danger" id="del">この企業を消す</button>` : ""}`;
-  document.getElementById("bk").onclick = () => id ? go("company", id) : go("home");
+  document.getElementById("bk").onclick = () => navBack(() => id ? go("company", id) : go("home"));
   document.getElementById("ok").onclick = async () => {
     const nm = val("nm"), jb = val("jb"), rt = pick("rt");
     if(!nm || !jb || !rt) return showMsg("企業名・職種・応募のきっかけを入れてください");
@@ -583,7 +607,7 @@ function company(id){
     <p class="qh" style="margin:6px 0 0;text-align:center">内定・不合格・辞退などで、この企業の選考がすべて終わったら、ここから提出します</p>`}` :
     `<p class="qh" style="margin-top:14px;text-align:center">提出済みです。ありがとうございました！</p>
     ${c.undoable ? `<div class="undo"><button class="linkish" id="undo">間違えて提出した場合：提出を取り消す</button></div>` : ""}`}`;
-  document.getElementById("bk").onclick = () => go("home");
+  document.getElementById("bk").onclick = () => navBack(() => go("home"));
   if(c.status==="open") nextBox(c, !(c.next && c.next.date));
   markSeen(c);
   app.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => {
@@ -742,7 +766,7 @@ function entry(cid, eid, from){
   });
   refresh();
 
-  document.getElementById("bk").onclick = back;
+  document.getElementById("bk").onclick = () => navBack(back);
   document.getElementById("aes").onclick = () => document.getElementById("esq").insertAdjacentHTML("beforeend", esRow({q:"",len:"",ans:""}));
   document.getElementById("aiv").onclick = () => document.getElementById("ivq").insertAdjacentHTML("beforeend", ivRow({q:"",d:""}));
   const saveEntry = async () => {
@@ -810,7 +834,7 @@ function submit(cid){
   </div>
   <p class="msg" id="m" hidden></p>
   <button class="btn" id="ok" ${waiting?"disabled style='opacity:.4'":""}>提出する</button>`;
-  document.getElementById("bk").onclick = () => { SUBDRAFT = {}; go("company", cid); };
+  document.getElementById("bk").onclick = () => navBack(() => { SUBDRAFT = {}; go("company", cid); });
   app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => {
     SUBDRAFT = { id:cid, fn:pick("fn"), of:pick("of"), ind:pick("ind"), adv:document.getElementById("adv").value };
     go("entry", cid, b.dataset.e, "submit");
